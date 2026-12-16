@@ -86,7 +86,7 @@ final class SelfTest {
 
     private static void shot(Minecraft mc, String name) {
         SmoothMenus.LOG.info("SELFTEST shot {}", name);
-        mc.execute(() -> net.minecraft.client.Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), 1, c -> { }));
+        mc.execute(() -> net.minecraft.client.Screenshot.grab(mc, false));
     }
 
     private static void mark(Path dir, String name) throws Exception {
