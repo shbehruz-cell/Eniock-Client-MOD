@@ -30,8 +30,7 @@ public class AutoMend extends Module {
         .name("blacklist")
         .description("Item blacklist.")
         .filter(item -> item.components().get(DataComponents.DAMAGE) != null)
-        .bypassFilterWhenSavingAndLoading()                                                        
-        .build()
+.build()
     );
 
     private final Setting<Boolean> force = sgGeneral.add(new BoolSetting.Builder()

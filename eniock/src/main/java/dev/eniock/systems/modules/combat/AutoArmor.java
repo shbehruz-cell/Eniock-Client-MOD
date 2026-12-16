@@ -51,12 +51,8 @@ public class AutoArmor extends Module {
         .build()
     );
 
-    private final Setting<Set<ResourceKey<Enchantment>>> avoidedEnchantments = sgGeneral.add(new EnchantmentListSetting.Builder()
-        .name("avoided-enchantments")
-        .description("Enchantments that should be avoided.")
-        .defaultValue(Enchantments.BINDING_CURSE, Enchantments.FROST_WALKER)
-        .build()
-    );
+    private static final Set<ResourceKey<Enchantment>> AVOIDED = Set.of(Enchantments.BINDING_CURSE, Enchantments.FROST_WALKER);
+    private final java.util.function.Supplier<Set<ResourceKey<Enchantment>>> avoidedEnchantments = () -> AVOIDED;
 
     private final Setting<Boolean> blastLeggings = sgGeneral.add(new BoolSetting.Builder()
         .name("blast-prot-leggings")

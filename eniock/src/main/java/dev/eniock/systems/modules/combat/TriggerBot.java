@@ -5,6 +5,7 @@
 
 package dev.eniock.systems.modules.combat;
 
+import net.minecraft.world.entity.EntityTypes;
 import dev.eniock.events.bus.EventHandler;
 import dev.eniock.events.world.TickEvent;
 import dev.eniock.settings.*;
@@ -25,7 +26,7 @@ public class TriggerBot extends Module {
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
 
     private final Setting<Set<EntityType<?>>> entities = sgGeneral.add(new EntityTypeListSetting.Builder()
-        .name("entities").description("Entities to attack.").onlyAttackable().defaultValue(EntityType.PLAYER).build());
+        .name("entities").description("Entities to attack.").onlyAttackable().defaultValue(EntityTypes.PLAYER).build());
     private final Setting<Boolean> smartDelay = sgGeneral.add(new BoolSetting.Builder()
         .name("smart-delay").description("Wait for the full attack cooldown.").defaultValue(true).build());
     private final Setting<Integer> hitDelay = sgGeneral.add(new IntSetting.Builder()
@@ -54,7 +55,7 @@ public class TriggerBot extends Module {
             if (mc.player.getAttackStrengthScale(0.5f) < 1) return;
         } else if (timer-- > 0) return;
         mc.gameMode.attack(mc.player, e);
-        mc.player.swing(InteractionHand.MAIN_HAND);
+        mc.player.swing(InteractionHand.MAIN_HAND, mc.player.getMainHandItem().getInteractAnimation(), false);
         timer = hitDelay.get() + (int) Math.round(((RangeSetting) randomDelay).random());
     }
 }

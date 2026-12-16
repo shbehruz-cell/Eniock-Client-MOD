@@ -5,6 +5,7 @@
 
 package dev.eniock.gui;
 
+import net.minecraft.world.entity.EntityTypes;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.eniock.Eniock;
 import dev.eniock.gui.render.Draw;
@@ -31,7 +32,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import org.lwjgl.glfw.GLFW;
+import dev.eniock.utils.misc.input.GLFW;
 
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -815,7 +816,7 @@ public class ClickGuiScreen extends Screen {
             for (Object o : sel) s.get().add((EntityType<?>) o);
             s.onChanged();
         });
-        popover.presets.put("O'yinchilar", work -> work.add(EntityType.PLAYER));
+        popover.presets.put("O'yinchilar", work -> work.add(EntityTypes.PLAYER));
         List<Object> monsters = groups.get(EntityTypeListSetting.Group.MONSTERS.title);
         if (monsters != null) popover.presets.put("Yirtqichlar", work -> work.addAll(monsters));
     }

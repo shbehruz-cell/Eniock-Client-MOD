@@ -98,18 +98,8 @@ public class Breadcrumbs extends Module {
 
     @EventHandler
     private void onRender(Render3DEvent event) {
-        int iLast = -1;
-
         for (Section section : sections) {
-            event.renderer.lines.ensureLineCapacity();
-
-            if (iLast == -1) {
-                iLast = event.renderer.lines.vec3(section.x1, section.y1, section.z1).color(color.get()).next();
-            }
-
-            int i = event.renderer.lines.vec3(section.x2, section.y2, section.z2).color(color.get()).next();
-            event.renderer.lines.line(iLast, i);
-            iLast = i;
+            event.depthRenderer.line(section.x1, section.y1, section.z1, section.x2, section.y2, section.z2, color.get());
         }
     }
 

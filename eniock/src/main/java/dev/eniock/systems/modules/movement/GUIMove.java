@@ -169,7 +169,7 @@ public class GUIMove extends Module {
                 if (Input.isKeyPressed(KEY_UP)) pitch -= rotationDelta;
                 if (Input.isKeyPressed(KEY_DOWN)) pitch += rotationDelta;
 
-                pitch = Mth.clamp(pitch, -90, 90);
+                pitch = Math.clamp(pitch, -90, 90);
 
                 mc.player.setYRot(yaw);
                 mc.player.setXRot(pitch);

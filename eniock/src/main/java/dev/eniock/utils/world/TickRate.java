@@ -35,7 +35,7 @@ public class TickRate {
         if (event.packet instanceof ClientboundSetTimePacket) {
             long now = System.currentTimeMillis();
             float timeElapsed = (now - timeLastTimeUpdate) / 1000.0F;
-            tickRates[nextIndex] = Mth.clamp(20.0f / timeElapsed, 0.0f, 20.0f);
+            tickRates[nextIndex] = Math.clamp(20.0f / timeElapsed, 0.0f, 20.0f);
             nextIndex = (nextIndex + 1) % tickRates.length;
             timeLastTimeUpdate = now;
         }

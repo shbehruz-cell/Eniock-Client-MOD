@@ -5,6 +5,7 @@
 
 package dev.eniock.systems.modules.render;
 
+import net.minecraft.world.entity.EntityTypes;
 import dev.eniock.events.bus.EventHandler;
 import dev.eniock.events.render.Render3DEvent;
 import dev.eniock.renderer.ShapeMode;
@@ -32,7 +33,7 @@ public class ESP extends Module {
     public final Setting<Mode> mode = sgGeneral.add(new EnumSetting.Builder<Mode>()
         .name("mode").description("Rendering mode.").defaultValue(Mode.Box).build());
     public final Setting<Set<EntityType<?>>> entities = sgGeneral.add(new EntityTypeListSetting.Builder()
-        .name("entities").description("Entities to highlight.").defaultValue(EntityType.PLAYER).build());
+        .name("entities").description("Entities to highlight.").defaultValue(EntityTypes.PLAYER).build());
     public final Setting<ShapeMode> shapeMode = sgGeneral.add(new EnumSetting.Builder<ShapeMode>()
         .name("shape-mode").description("How the box is drawn.").defaultValue(ShapeMode.Both)
         .visible(() -> mode.get() == Mode.Box).build());

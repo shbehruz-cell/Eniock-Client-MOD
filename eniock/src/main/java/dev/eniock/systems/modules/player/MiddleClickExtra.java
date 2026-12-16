@@ -120,7 +120,7 @@ public class MiddleClickExtra extends Module {
                 }
 
             } else {
-                Friends.get().remove(Friends.get().get(player));
+                Friends.get().remove(player.getName().getString());
                 info("Removed %s from friends", player.getName().getString());
             }
 

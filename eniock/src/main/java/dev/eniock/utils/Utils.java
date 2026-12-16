@@ -13,7 +13,6 @@ import dev.eniock.systems.modules.Modules;
 import dev.eniock.systems.modules.world.Timer;
 import dev.eniock.utils.render.color.Color;
 import dev.eniock.events.bus.EventHandler;
-import net.minecraft.client.ResourceLoadStateTracker;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
@@ -178,7 +177,7 @@ public class Utils {
     }
 
     public static int getRenderDistance() {
-        return Math.max(mc.options.renderDistance().get(), ((ClientPacketListenerAccessor) mc.getConnection()).meteor$getServerChunkRadius());
+        return mc.options.getEffectiveRenderDistance();
     }
 
     public static int getWindowWidth() {
@@ -201,7 +200,7 @@ public class Utils {
 
 
     public static String getEnchantSimpleName(Holder<Enchantment> enchantment, int length) {
-        String name = Names.get(enchantment);
+        String name = enchantment.value().description().getString();
         return name.length() > length ? name.substring(0, length) : name;
     }
 
@@ -350,9 +349,18 @@ public class Utils {
         );
     }
 
+    public static void leftClick() {
+        dev.eniock.mixin.MinecraftAccessor a = (dev.eniock.mixin.MinecraftAccessor) mc;
+        if (a.eniock$getMissTime() == 10000) a.eniock$setMissTime(0);
+        a.eniock$startAttack();
+    }
+
+    public static void rightClick() {
+        ((dev.eniock.mixin.MinecraftAccessor) mc).eniock$startUseItem();
+    }
+
     public static boolean isLoading() {
-        ResourceLoadStateTracker.ReloadState state = ((ResourceLoadStateTrackerAccessor) ((MinecraftAccessor) mc).meteor$getReloadStateTracker()).meteor$getReloadState();
-        return state == null || !((ReloadStateAccessor) state).meteor$isFinished();
+        return mc.gui == null || mc.gui.overlay() != null;
     }
 
     public static int parsePort(String full) {

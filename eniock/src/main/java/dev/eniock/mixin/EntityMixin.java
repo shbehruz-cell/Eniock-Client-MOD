@@ -112,15 +112,6 @@ public abstract class EntityMixin {
         if (player == null) cir.setReturnValue(false);
     }
 
-    @ModifyReturnValue(method = "getPose", at = @At("RETURN"))
-    private Pose modifyGetPose(Pose original) {
-        if ((Object) this != mc.player) return original;
-
-        if (original == Pose.CROUCHING && !mc.player.isShiftKeyDown() && ((PlayerAccessor) mc.player).meteor$canChangeIntoPose(Pose.STANDING))
-            return Pose.STANDING;
-        return original;
-    }
-
     @ModifyReturnValue(method = "isSuppressingBounce", at = @At("RETURN"))
     private boolean cancelBounce(boolean original) {
         return Modules.get().get(NoFall.class).cancelBounce() || original;

@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-public class ItemListSetting extends RegistryListSetting<Block, List<Item>> {
+public class ItemListSetting extends RegistryListSetting<Item, List<Item>> {
     private ItemListSetting(String name, String description, List<Item> defaultValue, Consumer<List<Item>> onChanged, Consumer<Setting<List<Item>>> onModuleActivated, IVisible visible, Predicate<Item> filter) {
         super(name, description, defaultValue, onChanged, onModuleActivated, visible, filter, ArrayList::new);
     }

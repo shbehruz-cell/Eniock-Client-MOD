@@ -9,6 +9,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.eniock.Eniock;
+import dev.eniock.mixininterface.ICamera;
 import dev.eniock.events.render.GetFovEvent;
 import dev.eniock.systems.modules.Modules;
 import dev.eniock.systems.modules.render.CameraTweaks;
@@ -88,6 +89,6 @@ public abstract class CameraMixin implements ICamera {
 
     @Override
     public void meteor$setRot(double yaw, double pitch) {
-        setRotation((float) yaw, (float) Mth.clamp(pitch, -90, 90));
+        setRotation((float) yaw, (float) Math.clamp(pitch, -90, 90));
     }
 }

@@ -55,8 +55,7 @@ public class AutoEat extends Module {
             Items.SUSPICIOUS_STEW
         )
         .filter(Utils::isFood)
-        .bypassFilterWhenSavingAndLoading()
-        .build()
+.build()
     );
 
     private final Setting<Boolean> pauseAuras = sgGeneral.add(new BoolSetting.Builder()

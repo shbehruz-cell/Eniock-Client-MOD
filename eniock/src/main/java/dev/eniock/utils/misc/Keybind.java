@@ -9,7 +9,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.eniock.utils.misc.input.Input;
-import org.lwjgl.glfw.GLFW;
+import dev.eniock.utils.misc.input.GLFW;
 
 import java.util.Locale;
 
@@ -132,10 +132,8 @@ public class Keybind {
             case GLFW.GLFW_KEY_RIGHT -> "Right";
             case GLFW.GLFW_KEY_GRAVE_ACCENT -> "`";
             default -> {
-                if (key >= GLFW.GLFW_KEY_F1 && key <= GLFW.GLFW_KEY_F25) yield "F" + (key - GLFW.GLFW_KEY_F1 + 1);
-                if (key >= GLFW.GLFW_KEY_KP_0 && key <= GLFW.GLFW_KEY_KP_9) yield "Num" + (key - GLFW.GLFW_KEY_KP_0);
-                String name = GLFW.glfwGetKeyName(key, 0);
-                yield name == null ? "Key " + key : name.toUpperCase(Locale.ROOT);
+                String name = GLFW.keyName(key);
+                yield name == null || name.isBlank() ? "Key " + key : name;
             }
         };
     }

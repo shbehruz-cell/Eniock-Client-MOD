@@ -6,6 +6,7 @@
 
 package dev.eniock.settings;
 
+import net.minecraft.world.entity.EntityTypes;
 import dev.eniock.utils.entity.EntityUtils;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.minecraft.core.Registry;
@@ -38,7 +39,7 @@ public class EntityTypeListSetting extends RegistryListSetting<EntityType<?>, Se
         }
 
         public static Group of(EntityType<?> type) {
-            if (type == EntityType.PLAYER) return PLAYERS;
+            if (type == EntityTypes.PLAYER) return PLAYERS;
             MobCategory c = type.getCategory();
             return switch (c) {
                 case MONSTER -> MONSTERS;

@@ -5,6 +5,7 @@
 
 package dev.eniock.systems.modules.render;
 
+import net.minecraft.world.entity.EntityTypes;
 import dev.eniock.events.bus.EventHandler;
 import dev.eniock.events.render.Render3DEvent;
 import dev.eniock.settings.*;
@@ -26,7 +27,7 @@ public class Nametags extends Module {
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
 
     private final Setting<Set<EntityType<?>>> entities = sgGeneral.add(new EntityTypeListSetting.Builder()
-        .name("entities").description("Entities that get name tags.").defaultValue(EntityType.PLAYER).build());
+        .name("entities").description("Entities that get name tags.").defaultValue(EntityTypes.PLAYER).build());
     private final Setting<Double> scale = sgGeneral.add(new DoubleSetting.Builder()
         .name("scale").description("Text scale.").defaultValue(1.2).range(0.5, 4).sliderMax(3).build());
     private final Setting<Boolean> health = sgGeneral.add(new BoolSetting.Builder()

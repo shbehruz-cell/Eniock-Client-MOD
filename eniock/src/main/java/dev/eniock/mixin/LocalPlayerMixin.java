@@ -73,7 +73,7 @@ public abstract class LocalPlayerMixin extends AbstractClientPlayer {
 
     @ModifyExpressionValue(method = "sendChanges", at = @At(value = "FIELD", target = "Lnet/minecraft/client/player/ClientInput;keyPresses:Lnet/minecraft/world/entity/player/Input;", opcode = Opcodes.GETFIELD))
     private Input isSneaking(Input original) {
-        if (Modules.get().get(Sneak.class).doPacket() || Modules.get().get(NoSlow.class).airStrict()) {
+        if (Modules.get().get(NoSlow.class).airStrict()) {
             return new Input(
                 original.forward(),
                 original.backward(),
@@ -85,17 +85,6 @@ public abstract class LocalPlayerMixin extends AbstractClientPlayer {
             );
         }
         return original;
-    }
-
-    @ModifyReturnValue(method = "getJumpRidingScale", at = @At("RETURN"))
-    private float modifyJumpRidingScale(float original) {
-        if (Modules.get().get(EntityControl.class).maxJump()) return 1f;
-        return original;
-    }
-
-    @Inject(method = "jumpableVehicle", at = @At("RETURN"), cancellable = true)
-    private void changeJumpableVehicle(CallbackInfoReturnable<PlayerRideableJumping> cir) {
-        if (Modules.get().get(EntityControl.class).cancelJump()) cir.setReturnValue(null);
     }
 
     // Sprint

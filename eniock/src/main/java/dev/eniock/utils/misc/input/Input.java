@@ -35,6 +35,10 @@ public class Input {
         return button >= 0 && button < buttons.length && buttons[button];
     }
 
+    public static int getKey(KeyMapping bind) {
+        return ((dev.eniock.mixin.KeyMappingAccessor) bind).meteor$getKey().getValue();
+    }
+
     public static boolean isPressed(KeyMapping bind) {
         return bind.isDown();
     }

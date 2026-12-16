@@ -5,6 +5,7 @@
 
 package dev.eniock.systems.modules.render;
 
+import net.minecraft.world.entity.EntityTypes;
 import dev.eniock.events.bus.EventHandler;
 import dev.eniock.events.render.Render3DEvent;
 import dev.eniock.settings.*;
@@ -25,7 +26,7 @@ public class Tracers extends Module {
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
 
     private final Setting<Set<EntityType<?>>> entities = sgGeneral.add(new EntityTypeListSetting.Builder()
-        .name("entities").description("Entities to draw lines to.").defaultValue(EntityType.PLAYER).build());
+        .name("entities").description("Entities to draw lines to.").defaultValue(EntityTypes.PLAYER).build());
     private final Setting<Target> target = sgGeneral.add(new EnumSetting.Builder<Target>()
         .name("target").description("Which part of the entity the line points to.").defaultValue(Target.Body).build());
     private final Setting<Double> range = sgGeneral.add(new DoubleSetting.Builder()
@@ -48,7 +49,7 @@ public class Tracers extends Module {
             double dist = e.distanceTo(mc.player);
             if (dist > range.get()) continue;
             if (distanceColor.get()) {
-                float t = (float) Mth.clamp(dist / 60.0, 0, 1);
+                float t = (float) Math.clamp(dist / 60.0, 0, 1);
                 color.set((int) (255 * (1 - t)), (int) (255 * t), 80, 255);
             } else color.set(esp.getColor(e));
             double x = Mth.lerp(event.tickDelta, e.xo, e.getX());

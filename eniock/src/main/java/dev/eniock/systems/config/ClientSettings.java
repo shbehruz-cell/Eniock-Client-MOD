@@ -14,7 +14,7 @@ import dev.eniock.settings.Setting;
 import dev.eniock.settings.SettingGroup;
 import dev.eniock.settings.Settings;
 import dev.eniock.utils.misc.Keybind;
-import org.lwjgl.glfw.GLFW;
+import dev.eniock.utils.misc.input.GLFW;
 
 /** Client-wide options shown on the "Sozlamalar" page. */
 public class ClientSettings {

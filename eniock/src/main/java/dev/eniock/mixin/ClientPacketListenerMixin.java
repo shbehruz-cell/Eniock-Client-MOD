@@ -62,15 +62,4 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
     private void onHandleConfigurationStart(ClientboundStartConfigurationPacket packet, CallbackInfo ci) {
         Eniock.EVENT_BUS.post(GameLeftEvent.get());
     }
-
-    @Inject(method = "handleExplosion", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V", shift = At.Shift.AFTER))
-    private void eniock$onHandleExplosionVelocity(net.minecraft.network.protocol.game.ClientboundExplodePacket packet, CallbackInfo ci) {
-        dev.eniock.systems.modules.movement.Velocity velocity = dev.eniock.systems.modules.Modules.get().get(dev.eniock.systems.modules.movement.Velocity.class);
-        if (!velocity.isActive() || !velocity.explosions.get()) return;
-        dev.eniock.mixininterface.IClientboundExplodePacket explosionPacket = (dev.eniock.mixininterface.IClientboundExplodePacket) (Object) packet;
-        net.minecraft.world.phys.Vec3 kb = packet.playerKnockback().orElse(net.minecraft.world.phys.Vec3.ZERO);
-        explosionPacket.meteor$setVelocityX((float) (kb.x * velocity.getHorizontal(velocity.explosionsHorizontal)));
-        explosionPacket.meteor$setVelocityY((float) (kb.y * velocity.getVertical(velocity.explosionsVertical)));
-        explosionPacket.meteor$setVelocityZ((float) (kb.z * velocity.getHorizontal(velocity.explosionsHorizontal)));
-    }
 }

@@ -5,6 +5,7 @@
 
 package dev.eniock.systems.modules.combat;
 
+import net.minecraft.world.entity.EntityTypes;
 import dev.eniock.events.bus.EventHandler;
 import dev.eniock.events.render.Render3DEvent;
 import dev.eniock.settings.*;
@@ -28,7 +29,7 @@ public class AimAssist extends Module {
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
 
     private final Setting<Set<EntityType<?>>> entities = sgGeneral.add(new EntityTypeListSetting.Builder()
-        .name("entities").description("Entities to aim at.").onlyAttackable().defaultValue(EntityType.PLAYER).build());
+        .name("entities").description("Entities to aim at.").onlyAttackable().defaultValue(EntityTypes.PLAYER).build());
     private final Setting<Double> range = sgGeneral.add(new DoubleSetting.Builder()
         .name("range").description("Maximum distance.").defaultValue(5).range(1, 12).sliderMax(8).build());
     private final Setting<Double> fov = sgGeneral.add(new DoubleSetting.Builder()
@@ -68,7 +69,7 @@ public class AimAssist extends Module {
         mc.player.setYRot(mc.player.getYRot() + dy * k);
         if (vertical.get()) {
             float dp = a[1] - mc.player.getXRot();
-            mc.player.setXRot(Mth.clamp(mc.player.getXRot() + dp * k, -90, 90));
+            mc.player.setXRot(Math.clamp(mc.player.getXRot() + dp * k, -90, 90));
         }
     }
 }

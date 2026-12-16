@@ -5,10 +5,6 @@
 
 package dev.eniock.mixininterface;
 
-public interface IClientboundExplodePacket {
-    void meteor$setVelocityX(float velocity);
-
-    void meteor$setVelocityY(float velocity);
-
-    void meteor$setVelocityZ(float velocity);
+public interface ICamera {
+    void meteor$setRot(double yaw, double pitch);
 }
