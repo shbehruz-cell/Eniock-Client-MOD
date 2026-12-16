@@ -10,7 +10,7 @@ modmenu = "21.0.0"
 
 [libraries]
 minecraft = { module = "com.mojang:minecraft", version.ref = "minecraft" }
-fabric-loader = "0.20.1"
+fabric-loader = { module = "net.fabricmc:fabric-loader", version.ref = "fabric-loader" }
 modmenu = { module = "maven.modrinth:modmenu", version.ref = "modmenu" }
 
 [plugins]
