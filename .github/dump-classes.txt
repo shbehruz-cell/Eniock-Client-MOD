@@ -21,7 +21,9 @@ net.minecraft.client.gui.components.Tooltip
 net.minecraft.resources.Identifier
 net.minecraft.util.ARGB
 net.minecraft.util.Mth
-net.minecraft.client.renderer.RenderPipelines
+net.minecraft.client.renderer.GuiPipeline
+net.minecraft.client.gui.render.GuiPipeline
+net.minecraft.client.gui.navigation.ScreenRectangle
 net.minecraft.client.gui.Font
 net.minecraft.client.gui.layouts.LinearLayout
 net.minecraft.client.gui.screens.options.OptionsSubScreen
