@@ -1,0 +1,30 @@
+name: Eniock API dump
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/eniock-api.yml'
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: eniock
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Dump
+        run: |
+          chmod +x gradlew && ./gradlew dumpAllApi -q
+          gzip -9 build/mcapi.txt && ls -la build/mcapi.txt.gz
+          echo "===== BEGIN MCAPI"
+          base64 -w 100 build/mcapi.txt.gz
+          echo "===== END MCAPI"
