@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "smoothmenus",
+  "version": "${version}",
+  "name": "Smooth Menus",
+  "description": "Smooth animations for Minecraft menus.",
+  "license": "GPL-3.0",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.smoothmenus.SmoothMenus"]
+  },
+  "depends": {
+    "java": ">=${jdk_version}",
+    "minecraft": "~${minecraft_version}",
+    "fabricloader": ">=${loader_version}"
+  }
+}
