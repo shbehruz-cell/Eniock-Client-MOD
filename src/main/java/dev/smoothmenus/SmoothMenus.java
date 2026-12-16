@@ -12,6 +12,7 @@ public class SmoothMenus implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         SmoothMenusConfig.load();
+        SelfTest.startIfRequested();
         LOG.info("Smooth Menus loaded");
     }
 }

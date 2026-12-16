@@ -34,7 +34,10 @@ public abstract class TitleScreenMixin extends Screen {
                 break;
             }
         }
-        if (realms == null) return;
+        if (realms == null) {
+            dev.smoothmenus.SmoothMenus.LOG.warn("Realms button not found on the title screen, Smooth Menus button not added");
+            return;
+        }
 
         int x = realms.getRight() + 4;
         int y = realms.getY() + (realms.getHeight() - SmoothMenusIconButton.SIZE) / 2;

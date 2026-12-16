@@ -78,3 +78,11 @@ tasks {
         }
     }
 }
+
+loom {
+    runs {
+        named("client") {
+            providers.gradleProperty("selftest").orNull?.let { vmArg("-Dsmoothmenus.selftest=$it") }
+        }
+    }
+}

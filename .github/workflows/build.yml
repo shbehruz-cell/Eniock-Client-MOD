@@ -30,6 +30,12 @@ jobs:
         if: ${{ always() && hashFiles('.github/dump-classes.txt') != '' }}
         run: ./gradlew dumpApi -PdumpClasses="$(tr '\n' ',' < .github/dump-classes.txt)" -q
 
+      - name: In-game self test
+        if: ${{ hashFiles('.github/selftest.sh') != '' }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick mesa-utils libgl1-mesa-dri mesa-vulkan-drivers > /dev/null
+          .github/selftest.sh
+
       - name: Upload jar
         uses: actions/upload-artifact@v6
         with:
