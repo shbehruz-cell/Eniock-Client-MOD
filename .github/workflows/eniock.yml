@@ -24,10 +24,13 @@ jobs:
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v5
       - name: Build
-        run: chmod +x gradlew && ./gradlew build --stacktrace 2>&1 | tee build.log; test ${PIPESTATUS[0]} -eq 0
+        run: |
+          chmod +x gradlew
+          ./gradlew build --stacktrace 2>&1 | tee build.log; test ${PIPESTATUS[0]} -eq 0
       - name: Compile errors
         if: failure()
-        run: grep -E "error:|warning: \[removal\]" -A2 build.log | head -600 || true
+        run: |
+          grep -E "error:" -A2 build.log | head -800 || true
       - name: In-game self test
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick mesa-utils libgl1-mesa-dri mesa-vulkan-drivers > /dev/null
