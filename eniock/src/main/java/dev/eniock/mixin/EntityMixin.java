@@ -56,15 +56,6 @@ public abstract class EntityMixin {
         }
     }
 
-    @ModifyExpressionValue(method = "updateSwimming", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;isUnderWater()Z"))
-    private boolean isSubmergedInWater(boolean submerged) {
-        if ((Object) this != mc.player) return submerged;
-
-        if (Modules.get().get(NoSlow.class).fluidDrag()) return false;
-        if (Modules.get().get(Flight.class).isActive()) return false;
-        return submerged;
-    }
-
     @ModifyArgs(method = "push(Lnet/minecraft/world/entity/Entity;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;push(DDD)V"))
     private void onPushAwayFrom(Args args, Entity entity) {
         Velocity velocity = Modules.get().get(Velocity.class);
