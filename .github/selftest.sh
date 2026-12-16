@@ -9,6 +9,8 @@ sleep 2
 (timeout 600 ./gradlew runClient -Pselftest=$M --stacktrace > client.log 2>&1; echo "exit $?" >> client.log) &
 shot() { import -window root -resize 640x360 -quality 70 "shots/$1.jpg"; echo "SHOT $1"; }
 wait_for() { for i in $(seq 1 2400); do [ -f "$M/$1" ] && return 0; [ -f "$M/failed" ] && return 1; grep -q "^exit " client.log 2>/dev/null && return 1; sleep 0.25; done; return 1; }
+wait_for_any() { for i in $(seq 1 1200); do [ -f "$M/first" ] || [ -f "$M/title" ] && return 0; sleep 0.25; done; }
+wait_for_any; [ -f "$M/first" ] && shot first
 if wait_for title; then shot title
   wait_for settings && { sleep 0.25; shot settings_mid; sleep 1.5; shot settings_end; }
   wait_for zoom && { sleep 0.2; shot zoom_mid; sleep 1.5; shot zoom_end; }

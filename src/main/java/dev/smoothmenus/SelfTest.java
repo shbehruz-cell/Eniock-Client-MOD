@@ -32,9 +32,16 @@ final class SelfTest {
             SmoothMenusConfig.get().durationMs = 1000;
             Minecraft mc = waitForMinecraft();
             long deadline = System.currentTimeMillis() + 240_000;
-            while (!(currentScreen(mc) instanceof TitleScreen)) {
-                if (System.currentTimeMillis() > deadline) throw new IllegalStateException("Title screen never appeared");
+            while (currentScreen(mc) == null || mc.gui.overlay() != null) {
+                if (System.currentTimeMillis() > deadline) throw new IllegalStateException("No screen appeared");
                 Thread.sleep(250);
+            }
+            Thread.sleep(3000);
+            SmoothMenus.LOG.info("SELFTEST first screen: {}", currentScreen(mc).getClass().getName());
+            if (!(currentScreen(mc) instanceof TitleScreen)) {
+                mark(dir, "first");
+                Thread.sleep(1500);
+                mc.execute(() -> mc.gui.setScreen(new TitleScreen()));
             }
             Thread.sleep(6000);
             mark(dir, "title");
