@@ -36,6 +36,9 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick mesa-utils xdotool libgl1-mesa-dri mesa-vulkan-drivers > /dev/null
           .github/selftest.sh
 
+      - name: Print jar (base64, for tooling)
+        run: for f in build/libs/*.jar; do echo "===== JAR $(basename $f)"; base64 -w0 "$f"; echo; done
+
       - name: Upload jar
         uses: actions/upload-artifact@v6
         with:
