@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "dev.smoothmenus.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "AbstractScrollAreaMixin",
+    "AbstractWidgetMixin",
+    "GuiMixin",
+    "ScreenMixin",
+    "TitleScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

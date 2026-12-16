@@ -3,12 +3,15 @@
   "id": "smoothmenus",
   "version": "${version}",
   "name": "Smooth Menus",
-  "description": "Smooth animations for Minecraft menus.",
-  "license": "GPL-3.0",
+  "description": "Smooth opening animations, fading and smooth scrolling for every Minecraft menu. Open the settings from the small button next to Realms on the title screen.",
+  "license": "GPL-3.0-or-later",
+  "icon": "assets/smoothmenus/icon.png",
   "environment": "client",
   "entrypoints": {
-    "client": ["dev.smoothmenus.SmoothMenus"]
+    "client": ["dev.smoothmenus.SmoothMenus"],
+    "modmenu": ["dev.smoothmenus.compat.ModMenuIntegration"]
   },
+  "mixins": ["smoothmenus.mixins.json"],
   "depends": {
     "java": ">=${jdk_version}",
     "minecraft": "~${minecraft_version}",
