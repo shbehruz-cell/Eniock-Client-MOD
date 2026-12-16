@@ -39,22 +39,28 @@ final class SelfTest {
             Thread.sleep(3000);
             SmoothMenus.LOG.info("SELFTEST first screen: {}", currentScreen(mc).getClass().getName());
             if (!(currentScreen(mc) instanceof TitleScreen)) {
-                mark(dir, "first");
+                shot(mc, "0-first");
                 Thread.sleep(1500);
                 mc.execute(() -> mc.gui.setScreen(new TitleScreen()));
             }
             Thread.sleep(6000);
-            mark(dir, "title");
-            Thread.sleep(3000);
+            shot(mc, "1-title");
+            Thread.sleep(2000);
 
             mc.execute(() -> mc.gui.setScreen(new SmoothMenusScreen(mc.gui.screen())));
-            mark(dir, "settings");
-            Thread.sleep(3000);
+            Thread.sleep(250);
+            shot(mc, "2-settings-mid");
+            Thread.sleep(1500);
+            shot(mc, "3-settings-end");
+            Thread.sleep(1000);
 
             SmoothMenusConfig.get().motion = dev.smoothmenus.anim.MotionStyle.ZOOM_IN;
             mc.execute(() -> mc.gui.setScreen(new SmoothMenusScreen(new TitleScreen())));
-            mark(dir, "zoom");
-            Thread.sleep(3000);
+            Thread.sleep(250);
+            shot(mc, "4-zoom-mid");
+            Thread.sleep(1500);
+            shot(mc, "5-zoom-end");
+            Thread.sleep(1000);
 
             mark(dir, "done");
             Thread.sleep(500);
@@ -76,6 +82,11 @@ final class SelfTest {
 
     private static Screen currentScreen(Minecraft mc) {
         return mc.gui == null ? null : mc.gui.screen();
+    }
+
+    private static void shot(Minecraft mc, String name) {
+        SmoothMenus.LOG.info("SELFTEST shot {}", name);
+        mc.execute(() -> net.minecraft.client.Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), 1, c -> { }));
     }
 
     private static void mark(Path dir, String name) throws Exception {
