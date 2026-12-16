@@ -124,8 +124,14 @@ public class ClickGuiScreen extends Screen {
     /** Used by the CI self test only. */
     public void selfTestStep(int step) {
         switch (step) {
-            case 1 -> expanded.add("kill-aura");
-            case 2 -> switchTo(Page.MODULES, Categories.Movement);
+            case 1 -> {
+                expanded.add("kill-aura");
+                search.set("kill");
+            }
+            case 2 -> {
+                search.clear();
+                switchTo(Page.MODULES, Categories.Movement);
+            }
             case 3 -> switchTo(Page.CONFIGS, category);
             case 4 -> switchTo(Page.SETTINGS, category);
             case 5 -> {
@@ -262,7 +268,7 @@ public class ClickGuiScreen extends Screen {
     }
 
     private float clientItemY(int i) {
-        return 124 + Categories.ALL.size() * 48 + 56 + i * 48;
+        return 124 + Categories.ALL.size() * 48 + 32 + i * 48;
     }
 
     private void renderSidebar(GuiGraphicsExtractor g, int panelAlpha) {
@@ -1585,7 +1591,7 @@ public class ClickGuiScreen extends Screen {
 
         private void checkbox(GuiGraphicsExtractor g, float x, float y, int state) {
             if (state == 0) {
-                Draw.roundBorder(g, x, y, 18, 18, 5, 1, ca(0x3A3A4C), ca(CARD));
+                Draw.roundBorder(g, x, y, 18, 18, 5, 1.5f, ca(0x55556E), ca(CARD));
                 return;
             }
             Draw.round(g, x, y, 18, 18, 5, ca(accent));

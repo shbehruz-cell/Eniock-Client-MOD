@@ -12,5 +12,5 @@ echo "===== CLIENT LOG (filtered)"
 grep -iE "eniock|mixin|SELFTEST|crash|at dev\.|Caused by|Exception|Error" client.log | grep -viE "flite|openal|realms|401|narrator|ALSA" | cut -c1-400 | head -150
 tail -5 client.log | cut -c1-300
 ls $M
-for f in run/screenshots/*.png; do n=$(basename "$f" .png); convert "$f" -resize 1000x -quality 82 "shots/$n.jpg"; echo "===== IMG shots/$n.jpg"; base64 -w0 "shots/$n.jpg"; echo; done
+for f in run/screenshots/*.png; do n=$(basename "$f" .png); convert "$f" -quality 88 "shots/$n.jpg"; echo "===== IMG shots/$n.jpg"; base64 -w0 "shots/$n.jpg"; echo; done
 test -f /tmp/entest/done || { echo "SELFTEST NOT DONE"; exit 1; }
