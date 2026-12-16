@@ -23,8 +23,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - name: Dump
         run: |
-          chmod +x gradlew && ./gradlew dumpAllApi -q
-          gzip -9 build/mcapi.txt && ls -la build/mcapi.txt.gz
+          chmod +x gradlew && ./gradlew printMcJars -q | tee jars.txt
+          CP=$(grep MCJAR= jars.txt | cut -d= -f2 | paste -sd:)
+          for j in $(grep MCJAR= jars.txt | cut -d= -f2); do unzip -Z1 "$j" | grep -E '^(net/minecraft|com/mojang/blaze3d)/.*\.class$' ; done | sed 's/\.class$//; s#/#.#g' | sort -u > classes.txt
+          wc -l classes.txt
+          xargs -a classes.txt -n 500 javap -p -cp "$CP" > mcapi.txt 2>&1 || true
+          gzip -9 mcapi.txt && ls -la mcapi.txt.gz
           echo "===== BEGIN MCAPI"
-          base64 -w 100 build/mcapi.txt.gz
+          base64 -w 100 mcapi.txt.gz
           echo "===== END MCAPI"

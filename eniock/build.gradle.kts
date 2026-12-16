@@ -69,29 +69,11 @@ tasks {
         from("LICENSE")
     }
 
-    // Dev helper: writes `javap -p` of every Minecraft class to build/mcapi.txt.gz (printed in CI).
-    register("dumpAllApi") {
+    // Dev helper: prints the Minecraft jars on the compile classpath (used by the CI API dump).
+    register("printMcJars") {
         val cp = sourceSets.main.get().compileClasspath
         doLast {
-            val jars = cp.files.filter { it.name.endsWith(".jar") && it.name.contains("minecraft") }
-            jars.forEach { println("JAR: $it") }
-            val out = layout.buildDirectory.file("mcapi.txt").get().asFile
-            out.parentFile.mkdirs()
-            out.writeText("")
-            val path = jars.joinToString(File.pathSeparator)
-            val names = jars.flatMap { j ->
-                java.util.zip.ZipFile(j).use { z ->
-                    z.entries().asSequence().map { it.name }
-                        .filter { it.endsWith(".class") && (it.startsWith("net/minecraft/") || it.startsWith("com/mojang/blaze3d/")) }
-                        .map { it.removeSuffix(".class").replace('/', '.') }.toList()
-                }
-            }.distinct()
-            println("classes: ${names.size}")
-            names.chunked(400).forEach { chunk ->
-                val proc = ProcessBuilder(listOf("javap", "-p", "-cp", path) + chunk).redirectErrorStream(true).start()
-                out.appendText(proc.inputStream.bufferedReader().readText())
-                proc.waitFor()
-            }
+            cp.files.filter { it.name.endsWith(".jar") && it.name.contains("minecraft") }.forEach { println("MCJAR=" + it.absolutePath) }
         }
     }
 }
