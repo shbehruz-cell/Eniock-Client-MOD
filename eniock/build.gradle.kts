@@ -82,7 +82,10 @@ loom {
     accessWidenerPath = file("src/main/resources/eniock.classtweaker")
     runs {
         named("client") {
-            providers.gradleProperty("selftest").orNull?.let { vmArg("-Deniock.selftest=$it") }
+            providers.gradleProperty("selftest").orNull?.let {
+                vmArg("-Deniock.selftest=$it")
+                programArgs("--width", "1600", "--height", "900")
+            }
         }
     }
 }
