@@ -29,6 +29,13 @@ dependencies {
     minecraft(libs.minecraft)
     implementation(libs.fabric.loader)
     compileOnly(libs.modmenu)
+
+    // Vanilla does not load mod assets (translations) by itself; bundle the small Fabric resource loader.
+    val fapiVersion = libs.versions.fabric.api.get()
+    implementation(fabricApi.module("fabric-api-base", fapiVersion))
+    include(fabricApi.module("fabric-api-base", fapiVersion))
+    implementation(fabricApi.module("fabric-resource-loader-v1", fapiVersion))
+    include(fabricApi.module("fabric-resource-loader-v1", fapiVersion))
 }
 
 java {
