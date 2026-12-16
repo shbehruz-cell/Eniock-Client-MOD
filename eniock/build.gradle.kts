@@ -79,6 +79,7 @@ tasks {
 }
 
 loom {
+    accessWidenerPath = file("src/main/resources/eniock.classtweaker")
     runs {
         named("client") {
             providers.gradleProperty("selftest").orNull?.let { vmArg("-Deniock.selftest=$it") }

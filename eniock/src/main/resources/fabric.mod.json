@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "eniock",
+  "version": "${version}",
+  "name": "Eniock",
+  "description": "Eniock client. Open the menu with Insert. Based on Meteor Client and LiquidBounce (GPL-3.0).",
+  "authors": ["Behruz"],
+  "contributors": ["Meteor Development (Meteor Client)", "CCBlueX (LiquidBounce)"],
+  "contact": {"sources": "https://github.com/shbehruz-cell/Eniock-Client-MOD"},
+  "license": "GPL-3.0-or-later",
+  "icon": "assets/eniock/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.eniock.Eniock"]
+  },
+  "mixins": ["eniock.mixins.json"],
+  "accessWidener": "eniock.classtweaker",
+  "depends": {
+    "java": ">=${jdk_version}",
+    "minecraft": "~${minecraft_version}",
+    "fabricloader": ">=${loader_version}"
+  }
+}
