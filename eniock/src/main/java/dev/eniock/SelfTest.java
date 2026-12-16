@@ -77,6 +77,18 @@ final class SelfTest {
             });
             Thread.sleep(1500);
             shot(m, "8-targets-popover");
+            m.execute(() -> m.gui.setScreen(null));
+            Thread.sleep(500);
+            Eniock.LOG.info("SELFTEST mixin audit start");
+            m.execute(() -> {
+                try {
+                    org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment().audit();
+                } catch (Throwable t) {
+                    Eniock.LOG.error("SELFTEST audit error", t);
+                }
+            });
+            Thread.sleep(8000);
+            Eniock.LOG.info("SELFTEST mixin audit end");
             mark(dir, "done");
             Thread.sleep(500);
             m.execute(m::stop);

@@ -170,7 +170,7 @@ public final class Draw {
         if (s == null || s.isEmpty() || (color >>> 24) < 4) return;
         float u = unit(size);
         g.pose().pushMatrix();
-        g.pose().translate(x, y + (custom() ? -size * 0.12f : size * 0.05f));
+        g.pose().translate(x, y + (custom() ? size * 0.1f : size * 0.05f));
         g.pose().scale(u, u);
         g.text(Minecraft.getInstance().font, comp(s, f), 0, 0, color, false);
         g.pose().popMatrix();

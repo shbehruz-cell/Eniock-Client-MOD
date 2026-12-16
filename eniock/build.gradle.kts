@@ -84,6 +84,7 @@ loom {
         named("client") {
             providers.gradleProperty("selftest").orNull?.let {
                 vmArg("-Deniock.selftest=$it")
+                vmArg("-Dmixin.debug.countInjections=true")
                 programArgs("--width", "1600", "--height", "900")
             }
         }
