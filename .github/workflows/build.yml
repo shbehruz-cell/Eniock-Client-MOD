@@ -33,7 +33,7 @@ jobs:
       - name: In-game self test
         if: ${{ hashFiles('.github/selftest.sh') != '' }}
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick mesa-utils libgl1-mesa-dri mesa-vulkan-drivers > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick mesa-utils xdotool libgl1-mesa-dri mesa-vulkan-drivers > /dev/null
           .github/selftest.sh
 
       - name: Upload jar

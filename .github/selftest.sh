@@ -7,7 +7,17 @@ export DISPLAY=:99
 Xvfb :99 -screen 0 1280x720x24 &
 sleep 2
 (timeout 600 ./gradlew runClient -Pselftest=$M --stacktrace > client.log 2>&1; echo "exit $?" >> client.log) &
-shot() { import -window root -resize 640x360 -quality 70 "shots/$1.jpg"; echo "SHOT $1"; }
+SS=run/screenshots
+shot() {
+  before=$(ls $SS 2>/dev/null | wc -l)
+  W=$(xdotool search --name "Minecraft" | head -1)
+  xdotool windowactivate --sync $W 2>/dev/null; xdotool windowfocus $W 2>/dev/null
+  xdotool key --window $W F2
+  for i in $(seq 1 40); do [ "$(ls $SS 2>/dev/null | wc -l)" -gt "$before" ] && break; sleep 0.05; done
+  f=$(ls -t $SS/*.png 2>/dev/null | head -1)
+  [ -n "$f" ] && convert "$f" -resize 640x -quality 75 "shots/$1.jpg"
+  echo "SHOT $1 ($f)"
+}
 wait_for() { for i in $(seq 1 2400); do [ -f "$M/$1" ] && return 0; [ -f "$M/failed" ] && return 1; grep -q "^exit " client.log 2>/dev/null && return 1; sleep 0.25; done; return 1; }
 wait_for_any() { for i in $(seq 1 1200); do [ -f "$M/first" ] || [ -f "$M/title" ] && return 0; sleep 0.25; done; }
 wait_for_any; [ -f "$M/first" ] && shot first
