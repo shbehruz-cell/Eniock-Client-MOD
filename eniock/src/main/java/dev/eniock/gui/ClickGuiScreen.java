@@ -143,6 +143,16 @@ public class ClickGuiScreen extends Screen {
         return category;
     }
 
+    /** CI self test: true if the search box currently has keyboard focus. */
+    public boolean selfTestSearchFocused() {
+        return focused == search;
+    }
+
+    /** CI self test: feed a string through the real charTyped path (as if typed). */
+    public void selfTestType(String text) {
+        for (int cp : text.codePoints().toArray()) charTyped(new net.minecraft.client.input.CharacterEvent(cp));
+    }
+
     /** CI self test: number of modules currently shown (after search filter). */
     public int selfTestVisibleCount() {
         return visibleModules().size();

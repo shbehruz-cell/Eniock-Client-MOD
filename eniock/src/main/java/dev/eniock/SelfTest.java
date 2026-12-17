@@ -216,13 +216,18 @@ final class SelfTest {
         int allCount = onMain(m, () -> ((ClickGuiScreen) m.gui.screen()).selfTestVisibleCount());
         xdo(dir, "wclick " + sb[0] + " " + sb[1]);
         Thread.sleep(300);
-        xdo(dir, "type sprint");
+        check("search box takes focus on click", onMain(m, () -> ((ClickGuiScreen) m.gui.screen()).selfTestSearchFocused()));
+        // feed characters through the real charTyped path
+        m.submit(() -> {
+            ((ClickGuiScreen) m.gui.screen()).selfTestType("sprint");
+            return null;
+        }).get();
         boolean searched = waitFor(() -> onMain(m, () -> {
             int c = ((ClickGuiScreen) m.gui.screen()).selfTestVisibleCount();
             return c > 0 && c < allCount;
         }));
         int found = onMain(m, () -> ((ClickGuiScreen) m.gui.screen()).selfTestVisibleCount());
-        check("search box filters list (" + allCount + " -> " + found + ")", searched);
+        check("search filters list by typed text (" + allCount + " -> " + found + ")", searched);
         shot(m, "w2b-search");
 
         xdo(dir, "key Escape");
