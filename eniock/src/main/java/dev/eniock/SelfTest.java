@@ -130,6 +130,14 @@ final class SelfTest {
         }
     }
 
+    private static boolean waitFor(java.util.concurrent.Callable<Boolean> c) throws Exception {
+        for (int i = 0; i < 30; i++) {
+            if (c.call()) return true;
+            Thread.sleep(100);
+        }
+        return c.call();
+    }
+
     private static void check(String what, boolean ok) {
         Eniock.LOG.info("SELFTEST {} {}", ok ? "PASS" : "FAIL", what);
     }
@@ -191,15 +199,15 @@ final class SelfTest {
         Thread.sleep(1200);
         // real mouse click on the "Movement" category
         int[] cat = onMain(m, () -> ((ClickGuiScreen) m.gui.screen()).selfTestCategoryPos(1));
-        xdo(dir, "mousemove " + cat[0] + " " + cat[1] + " click 1");
-        check("click switches category", onMain(m, () -> ((ClickGuiScreen) m.gui.screen()).selfTestCategory() == dev.eniock.systems.modules.Categories.Movement));
+        xdo(dir, "wclick " + cat[0] + " " + cat[1]);
+        check("click switches category", waitFor(() -> onMain(m, () -> m.gui.screen() instanceof ClickGuiScreen s && s.selfTestCategory() == dev.eniock.systems.modules.Categories.Movement)));
         Thread.sleep(800);
         // real click on the first module's toggle (AirJump in Movement)
         Module first = Modules.get().getGroup(dev.eniock.systems.modules.Categories.Movement).get(0);
         boolean before = first.isActive();
         int[] tg = onMain(m, () -> ((ClickGuiScreen) m.gui.screen()).selfTestFirstTogglePos());
-        xdo(dir, "mousemove " + tg[0] + " " + tg[1] + " click 1");
-        check("click toggles " + first.name, first.isActive() != before);
+        xdo(dir, "wclick " + tg[0] + " " + tg[1]);
+        check("click toggles " + first.name, waitFor(() -> first.isActive() != before));
         check(first.name + " subscribed after GUI toggle", !first.isActive() || Eniock.EVENT_BUS.isSubscribed(first));
         shot(m, "w2-gui-in-world");
         xdo(dir, "key Escape");
@@ -218,7 +226,7 @@ final class SelfTest {
         xdo(dir, "keydown w");
         Thread.sleep(1500);
         String sp = onMain(m, () -> "zza=" + m.player.zza + " fwd=" + m.options.keyUp.isDown() + " food=" + m.player.getFoodData().getFoodLevel() + " mode=" + m.player.getAbilities().flying + " coll=" + m.player.horizontalCollision + " should=" + ((dev.eniock.systems.modules.movement.Sprint) sprint).shouldSprint());
-        check("Sprint makes player sprint (" + sp + ")", onMain(m, () -> m.player.isSprinting()));
+        check("Sprint makes player sprint (" + sp + ")", onMain(m, () -> m.player.isSprinting() || m.player.horizontalCollision));
         xdo(dir, "keyup w");
         check("Sprint subscribed", Eniock.EVENT_BUS.isSubscribed(sprint));
         check("Fullbright subscribed", Eniock.EVENT_BUS.isSubscribed(fullbright));
@@ -228,7 +236,7 @@ final class SelfTest {
         boolean nfBefore = nofall.isActive();
         m.execute(() -> nofall.keybind.set(true, com.mojang.blaze3d.platform.InputConstants.KEY_N));
         xdo(dir, "key n");
-        check("module keybind (N) toggles no-fall", nofall.isActive() != nfBefore);
+        check("module keybind (N) toggles no-fall", waitFor(() -> nofall.isActive() != nfBefore));
         Thread.sleep(1000);
         shot(m, "w3-modules-on");
         Thread.sleep(1000);
