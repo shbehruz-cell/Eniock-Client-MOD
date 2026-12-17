@@ -156,8 +156,8 @@ final class SelfTest {
         return m.submit(s).get();
     }
 
-    private static void worldTest(Minecraft m, Path dir) throws Exception {
-        Eniock.LOG.info("SELFTEST creating world");
+    /** Creates a fresh single-player world and blocks until the player is in it. */
+    private static boolean joinFreshWorld(Minecraft m) throws Exception {
         m.execute(() -> {
             net.minecraft.world.level.LevelSettings ls = new net.minecraft.world.level.LevelSettings("eniock-test",
                 net.minecraft.world.level.GameType.SURVIVAL, net.minecraft.world.level.LevelSettings.DifficultySettings.DEFAULT,
@@ -169,10 +169,15 @@ final class SelfTest {
         });
         long until = System.currentTimeMillis() + 240_000;
         while (System.currentTimeMillis() < until) {
-            boolean in = onMain(m, () -> m.player != null && m.level != null && m.gui.screen() == null);
-            if (in) break;
+            if (onMain(m, () -> m.player != null && m.level != null && m.gui.screen() == null)) return true;
             Thread.sleep(500);
         }
+        return onMain(m, () -> m.player != null);
+    }
+
+    private static void worldTest(Minecraft m, Path dir) throws Exception {
+        Eniock.LOG.info("SELFTEST creating world");
+        joinFreshWorld(m);
         check("world joined", onMain(m, () -> m.player != null));
         if (m.player == null) return;
         Thread.sleep(4000);
@@ -293,9 +298,20 @@ final class SelfTest {
         java.util.Set<String> skip = java.util.Set.of("panic", "auto-log", "auto-reconnect", "auto-respawn");
         for (Module mod : Modules.get().getAll()) {
             if (skip.contains(mod.name)) continue;
-            if (onMain(m, () -> m.player == null)) {
-                Eniock.LOG.error("SELFTEST sweep aborted: player gone before {}", mod.name);
-                break;
+            // a previous module may have left/ended the world; rejoin so the sweep can carry on
+            if (onMain(m, () -> m.player == null || m.level == null)) {
+                Eniock.LOG.info("SELFTEST sweep: rejoining world before {}", mod.name);
+                m.submit(() -> { for (Module a : new java.util.ArrayList<>(Modules.get().getActive())) a.toggle(); return null; }).get();
+                if (!joinFreshWorld(m)) {
+                    Eniock.LOG.error("SELFTEST sweep aborted: could not rejoin before {}", mod.name);
+                    break;
+                }
+                Thread.sleep(3000);
+                m.submit(() -> {
+                    if (m.player != null && m.player.connection != null) m.player.connection.sendCommand("gamemode creative");
+                    return null;
+                }).get();
+                Thread.sleep(600);
             }
             int before = ticks.get();
             // logged before enabling so a render-thread crash still names the culprit
