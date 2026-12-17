@@ -1382,6 +1382,7 @@ public class ClickGuiScreen extends Screen {
 
     @Override
     public boolean charTyped(CharacterEvent event) {
+        if (dev.eniock.Eniock.TRACE) dev.eniock.Eniock.LOG.info("TRACE gui.charTyped cp={} allowed={} focused={}", event.codepoint(), event.isAllowedChatCharacter(), focused != null);
         if (focused != null && event.isAllowedChatCharacter()) {
             focused.type(event.codepointAsString());
             return true;

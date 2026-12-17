@@ -278,8 +278,14 @@ final class SelfTest {
         Thread.sleep(500);
 
         int ok = 0, bad = 0;
+        // these intentionally leave the world (disconnect/respawn), which would end the sweep
+        java.util.Set<String> skip = java.util.Set.of("panic", "auto-log", "auto-reconnect", "auto-respawn");
         for (Module mod : Modules.get().getAll()) {
-            if (mod.name.equals("panic")) continue; // would turn everything off
+            if (skip.contains(mod.name)) continue;
+            if (onMain(m, () -> m.player == null)) {
+                Eniock.LOG.error("SELFTEST sweep aborted: player gone before {}", mod.name);
+                break;
+            }
             int before = ticks.get();
             try {
                 m.submit(() -> {
