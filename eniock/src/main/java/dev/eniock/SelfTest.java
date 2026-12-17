@@ -297,7 +297,7 @@ final class SelfTest {
                     if (!mod.isActive()) mod.toggle();
                     return null;
                 }).get();
-                Thread.sleep(600);
+                Thread.sleep(350);
                 boolean ticking = ticks.get() > before;
                 boolean noScreen = onMain(m, () -> m.gui.screen() == null);
                 boolean subscribed = onMain(m, () -> !mod.autoSubscribe || Eniock.EVENT_BUS.isSubscribed(mod));
@@ -312,7 +312,7 @@ final class SelfTest {
                     if (m.gui.screen() != null) m.gui.setScreen(null);
                     return null;
                 }).get();
-                Thread.sleep(150);
+                Thread.sleep(80);
             } catch (Throwable t) {
                 bad++;
                 Eniock.LOG.error("SELFTEST sweep " + mod.name + " threw", t);

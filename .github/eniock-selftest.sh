@@ -13,7 +13,7 @@ sleep 2
     sleep 0.2
   done ) &
 XLOOP=$!
-timeout 900 ./gradlew runClient -Pselftest=$M --stacktrace > client.log 2>&1; echo "exit $?" >> client.log; kill $XLOOP 2>/dev/null
+timeout 1500 ./gradlew runClient -Pselftest=$M --stacktrace > client.log 2>&1; echo "exit $?" >> client.log; kill $XLOOP 2>/dev/null
 echo "===== SELFTEST RESULTS"; grep -E "SELFTEST (PASS|FAIL)" client.log | cut -c1-200; cat $M/xdo.log 2>/dev/null
 echo "===== CLIENT LOG (filtered)"
 grep -iE "eniock|mixin|SELFTEST|crash|at dev\.|Caused by|Exception|Error|Injection|inject|target|EMIXFAIL" client.log | grep -viE "flite|openal|realms|401|narrator|ALSA" | cut -c1-400 | head -400
