@@ -203,7 +203,7 @@ final class SelfTest {
         check(first.name + " subscribed after GUI toggle", !first.isActive() || Eniock.EVENT_BUS.isSubscribed(first));
         shot(m, "w2-gui-in-world");
         xdo(dir, "key Escape");
-        Thread.sleep(800);
+        for (int i = 0; i < 40 && onMain(m, () -> m.gui.screen()) != null; i++) Thread.sleep(100);
         check("Escape closes ClickGUI", onMain(m, () -> m.gui.screen() == null));
 
         // behaviour checks
@@ -217,7 +217,8 @@ final class SelfTest {
         });
         xdo(dir, "keydown w");
         Thread.sleep(1500);
-        check("Sprint makes player sprint", onMain(m, () -> m.player.isSprinting()));
+        String sp = onMain(m, () -> "zza=" + m.player.zza + " fwd=" + m.options.keyUp.isDown() + " food=" + m.player.getFoodData().getFoodLevel() + " mode=" + m.player.getAbilities().flying + " coll=" + m.player.horizontalCollision + " should=" + ((dev.eniock.systems.modules.movement.Sprint) sprint).shouldSprint());
+        check("Sprint makes player sprint (" + sp + ")", onMain(m, () -> m.player.isSprinting()));
         xdo(dir, "keyup w");
         check("Sprint subscribed", Eniock.EVENT_BUS.isSubscribed(sprint));
         check("Fullbright subscribed", Eniock.EVENT_BUS.isSubscribed(fullbright));

@@ -1255,17 +1255,17 @@ public class ClickGuiScreen extends Screen {
         if (closing) return true;
         float x = (float) ((event.x() - ox) / S), y = (float) ((event.y() - oy) / S);
         if (listening != null) {
-            if (event.button() >= 2) {
+            if (event.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT && event.button() != GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
                 listening.set(false, event.button());
                 finishListening();
                 return true;
             }
-            if (event.button() == 1) {
+            if (event.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
                 listening = null;
                 return true;
             }
         }
-        if (event.button() != 0) return true;
+        if (event.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT) return true;
         boolean wasListening = listening != null;
         TextField before = focused;
         for (int i = hits.size() - 1; i >= 0; i--) {
