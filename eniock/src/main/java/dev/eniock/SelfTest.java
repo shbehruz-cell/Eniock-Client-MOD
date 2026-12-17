@@ -240,7 +240,64 @@ final class SelfTest {
         Thread.sleep(1000);
         shot(m, "w3-modules-on");
         Thread.sleep(1000);
+
+        sweepAllModules(m);
+
         Eniock.EVENT_BUS.unsubscribe(counter);
+    }
+
+    /**
+     * Enables every module one at a time while in a world, lets it tick and render for a moment,
+     * then disables it. A module that crashes stops the game; the "sweep: enabling X" line logged
+     * just before tells us which one. We also confirm ticks keep advancing (the module did not
+     * freeze the game) and that it did not pop a screen open.
+     */
+    private static void sweepAllModules(Minecraft m) throws Exception {
+        Eniock.LOG.info("SELFTEST sweep start");
+        // start from a clean slate so each module is tested on its own
+        m.submit(() -> {
+            for (Module mod : new java.util.ArrayList<>(Modules.get().getActive())) mod.toggle();
+            return null;
+        }).get();
+        Thread.sleep(500);
+
+        int ok = 0, bad = 0;
+        for (Module mod : Modules.get().getAll()) {
+            if (mod.name.equals("panic")) continue; // would turn everything off
+            int before = ticks.get();
+            try {
+                m.submit(() -> {
+                    if (!mod.isActive()) mod.toggle();
+                    return null;
+                }).get();
+                Thread.sleep(600);
+                boolean ticking = ticks.get() > before;
+                boolean noScreen = onMain(m, () -> m.gui.screen() == null);
+                boolean subscribed = onMain(m, () -> !mod.autoSubscribe || Eniock.EVENT_BUS.isSubscribed(mod));
+                boolean good = ticking && noScreen && subscribed;
+                if (good) ok++; else bad++;
+                check("sweep " + mod.name + (ticking ? "" : " [froze]") + (noScreen ? "" : " [opened screen]") + (subscribed ? "" : " [not subscribed]"), good);
+                m.submit(() -> {
+                    if (mod.isActive()) mod.toggle();
+                    if (m.gui.screen() != null) m.gui.setScreen(null);
+                    return null;
+                }).get();
+                Thread.sleep(150);
+            } catch (Throwable t) {
+                bad++;
+                Eniock.LOG.error("SELFTEST sweep " + mod.name + " threw", t);
+                check("sweep " + mod.name + " [threw " + t.getClass().getSimpleName() + "]", false);
+                try {
+                    m.submit(() -> {
+                        if (mod.isActive()) mod.toggle();
+                        return null;
+                    }).get();
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+        Eniock.LOG.info("SELFTEST sweep done: {} ok, {} bad", ok, bad);
+        shot(m, "w4-sweep-done");
     }
 
     private static void shot(Minecraft mc, String name) {
