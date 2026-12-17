@@ -275,6 +275,12 @@ final class SelfTest {
      */
     private static void sweepAllModules(Minecraft m) throws Exception {
         Eniock.LOG.info("SELFTEST sweep start");
+        // creative so trap/placement modules can't suffocate or kill the test player mid-sweep
+        m.submit(() -> {
+            if (m.player != null && m.player.connection != null) m.player.connection.sendCommand("gamemode creative");
+            return null;
+        }).get();
+        Thread.sleep(600);
         // start from a clean slate so each module is tested on its own
         m.submit(() -> {
             for (Module mod : new java.util.ArrayList<>(Modules.get().getActive())) mod.toggle();
