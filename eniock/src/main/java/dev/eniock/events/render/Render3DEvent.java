@@ -9,9 +9,11 @@ import dev.eniock.renderer.Renderer3D;
 
 /** Posted once per frame while Minecraft collects world gizmos. Draw with {@link #renderer} (through walls) or {@link #depthRenderer}. */
 public class Render3DEvent {
-    private static final Render3DEvent INSTANCE = new Render3DEvent();
+    // NOTE: these must be declared before INSTANCE. Instance field initializers read them when
+    // new Render3DEvent() runs, so if INSTANCE came first both renderers would be null forever.
     private static final Renderer3D RENDERER = new Renderer3D(true);
     private static final Renderer3D DEPTH_RENDERER = new Renderer3D(false);
+    private static final Render3DEvent INSTANCE = new Render3DEvent();
 
     public Renderer3D renderer = RENDERER;
     public Renderer3D depthRenderer = DEPTH_RENDERER;
