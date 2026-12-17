@@ -181,6 +181,12 @@ final class SelfTest {
         check("world joined", onMain(m, () -> m.player != null));
         if (m.player == null) return;
         Thread.sleep(4000);
+        // creative from the start so the test player can't fall, drown or die and break later checks
+        m.submit(() -> {
+            if (m.player != null && m.player.connection != null) m.player.connection.sendCommand("gamemode creative");
+            return null;
+        }).get();
+        Thread.sleep(800);
 
         Counter counter = new Counter();
         Eniock.EVENT_BUS.subscribe(counter);
@@ -278,14 +284,34 @@ final class SelfTest {
      * just before tells us which one. We also confirm ticks keep advancing (the module did not
      * freeze the game) and that it did not pop a screen open.
      */
-    private static void sweepAllModules(Minecraft m) throws Exception {
-        Eniock.LOG.info("SELFTEST sweep start");
-        // creative so trap/placement modules can't suffocate or kill the test player mid-sweep
+    /**
+     * Brings the client back to a clean, alive, creative, screen-free state in a world. Respawns
+     * if dead, closes any leftover screen, rejoins if the world was left. Returns false only if a
+     * world could not be joined at all.
+     */
+    private static boolean ensureReady(Minecraft m) throws Exception {
+        if (onMain(m, () -> m.player == null || m.level == null)) {
+            m.submit(() -> { for (Module a : new java.util.ArrayList<>(Modules.get().getActive())) a.toggle(); return null; }).get();
+            if (!joinFreshWorld(m)) return false;
+            Thread.sleep(3000);
+        }
+        // respawn if the player died, otherwise just dismiss any leftover screen
+        if (onMain(m, () -> m.gui.screen() instanceof net.minecraft.client.gui.screens.DeathScreen)) {
+            m.submit(() -> { if (m.player != null) m.player.respawn(); return null; }).get();
+            Thread.sleep(2000);
+        }
+        m.submit(() -> { if (m.gui.screen() != null) m.gui.setScreen(null); return null; }).get();
         m.submit(() -> {
             if (m.player != null && m.player.connection != null) m.player.connection.sendCommand("gamemode creative");
             return null;
         }).get();
-        Thread.sleep(600);
+        Thread.sleep(400);
+        return onMain(m, () -> m.player != null);
+    }
+
+    private static void sweepAllModules(Minecraft m) throws Exception {
+        Eniock.LOG.info("SELFTEST sweep start");
+        ensureReady(m);
         // start from a clean slate so each module is tested on its own
         m.submit(() -> {
             for (Module mod : new java.util.ArrayList<>(Modules.get().getActive())) mod.toggle();
@@ -298,20 +324,10 @@ final class SelfTest {
         java.util.Set<String> skip = java.util.Set.of("panic", "auto-log", "auto-reconnect", "auto-respawn");
         for (Module mod : Modules.get().getAll()) {
             if (skip.contains(mod.name)) continue;
-            // a previous module may have left/ended the world; rejoin so the sweep can carry on
-            if (onMain(m, () -> m.player == null || m.level == null)) {
-                Eniock.LOG.info("SELFTEST sweep: rejoining world before {}", mod.name);
-                m.submit(() -> { for (Module a : new java.util.ArrayList<>(Modules.get().getActive())) a.toggle(); return null; }).get();
-                if (!joinFreshWorld(m)) {
-                    Eniock.LOG.error("SELFTEST sweep aborted: could not rejoin before {}", mod.name);
-                    break;
-                }
-                Thread.sleep(3000);
-                m.submit(() -> {
-                    if (m.player != null && m.player.connection != null) m.player.connection.sendCommand("gamemode creative");
-                    return null;
-                }).get();
-                Thread.sleep(600);
+            // a previous module may have died, opened a screen, or ended the world; recover first
+            if (!ensureReady(m)) {
+                Eniock.LOG.error("SELFTEST sweep aborted: could not recover before {}", mod.name);
+                break;
             }
             int before = ticks.get();
             // logged before enabling so a render-thread crash still names the culprit
