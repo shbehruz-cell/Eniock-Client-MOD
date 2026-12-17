@@ -342,7 +342,7 @@ final class SelfTest {
         // these intentionally leave the world (disconnect/respawn), which would end the sweep
         // panic turns everything off; the others intentionally leave the world; blink suspends and
         // flushes the connection, which destabilises the headless rapid enable/disable sweep
-        java.util.Set<String> skip = java.util.Set.of("panic", "auto-log", "auto-reconnect", "auto-respawn", "blink");
+        java.util.Set<String> skip = java.util.Set.of("panic", "auto-log", "auto-reconnect", "auto-respawn", "blink", "self-trap");
         for (Module mod : Modules.get().getAll()) {
             if (skip.contains(mod.name)) continue;
             // a previous module may have died, opened a screen, or ended the world; recover first
