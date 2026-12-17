@@ -18,6 +18,7 @@ final class ModuleRegistry {
         Lang.putModule("air-place", "Havoda blok qo'yadi.");
         Lang.putModule("anchor", "Teshik ustida to'xtab, ichiga tushirib qo'yadi.");
         Lang.putModule("anchor-aura", "Respawn anchor bilan avtomatik portlatadi.");
+        Lang.putModule("anchor-macro", "Bir tugma: anchor qo'yadi, zaryadlaydi, portlatadi.");
         Lang.putModule("anti-hunger", "Ochlikni sekinlashtiradi.");
         Lang.putModule("anti-void", "Bo'shliqqa tushishdan saqlaydi.");
         Lang.putModule("auto-armor", "Eng yaxshi sovutni avtomatik kiyadi.");
@@ -48,6 +49,7 @@ final class ModuleRegistry {
         Lang.putModule("chest-swap", "Nagrudnik va elitrani almashtiradi.");
         Lang.putModule("criticals", "Har bir zarbani kritik zarbaga aylantiradi.");
         Lang.putModule("crystal-aura", "End kristallarni avtomatik qo'yib portlatadi.");
+        Lang.putModule("crystal-rehit", "Qo'yilgan kristallarni darhol urib portlatadi.");
         Lang.putModule("esp", "O'yinchilar va moblarni devor orqali ko'rsatadi.");
         Lang.putModule("exp-thrower", "EXP shishalarini otadi.");
         Lang.putModule("fast-climb", "Narvonlarga tezroq chiqasiz.");
@@ -99,6 +101,7 @@ final class ModuleRegistry {
         m.add(new dev.eniock.systems.modules.player.AirPlace());
         m.add(new dev.eniock.systems.modules.movement.Anchor());
         m.add(new dev.eniock.systems.modules.combat.AnchorAura());
+        m.add(new dev.eniock.systems.modules.combat.AnchorMacro());
         m.add(new dev.eniock.systems.modules.player.AntiHunger());
         m.add(new dev.eniock.systems.modules.movement.AntiVoid());
         m.add(new dev.eniock.systems.modules.combat.AutoArmor());
@@ -129,6 +132,7 @@ final class ModuleRegistry {
         m.add(new dev.eniock.systems.modules.player.ChestSwap());
         m.add(new dev.eniock.systems.modules.combat.Criticals());
         m.add(new dev.eniock.systems.modules.combat.CrystalAura());
+        m.add(new dev.eniock.systems.modules.combat.CrystalReHit());
         m.add(new dev.eniock.systems.modules.render.ESP());
         m.add(new dev.eniock.systems.modules.player.EXPThrower());
         m.add(new dev.eniock.systems.modules.movement.FastClimb());
