@@ -59,6 +59,10 @@ public class EventBus {
         resolved.clear();
     }
 
+    public synchronized boolean isSubscribed(Object object) {
+        return subscribed.containsKey(object);
+    }
+
     public synchronized void unsubscribe(Object object) {
         if (subscribed.remove(object) == null) return;
         for (Map.Entry<Class<?>, Listener[]> entry : listeners.entrySet()) {

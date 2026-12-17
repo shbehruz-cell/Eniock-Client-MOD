@@ -7,7 +7,14 @@ rm -rf $M; mkdir -p $M shots
 export DISPLAY=:99
 Xvfb :99 -screen 0 1600x900x24 &
 sleep 2
-timeout 600 ./gradlew runClient -Pselftest=$M --stacktrace > client.log 2>&1; echo "exit $?" >> client.log
+# serves real X11 input requests from the in-game self test
+( while true; do
+    if [ -f $M/req ]; then c=$(cat $M/req); for p in $(pgrep -f "net.fabricmc.devlaunchinjector|KnotClient|fabric.dli"); do D=$(tr "\\0" "\\n" < /proc/$p/environ 2>/dev/null | grep "^DISPLAY=" | cut -d= -f2); [ -n "$D" ] && export DISPLAY=$D; done; export XAUTHORITY=$(for p in $(pgrep -f "fabric.dli|KnotClient"); do tr "\\0" "\\n" < /proc/$p/environ 2>/dev/null | grep "^XAUTHORITY=" | cut -d= -f2; done | head -1); echo "display=$DISPLAY" >> $M/xdo.log; echo "XDO $c" >> $M/xdo.log; xdotool mousemove 800 450 >/dev/null 2>&1; xdotool $c >> $M/xdo.log 2>&1; rm -f $M/req; fi
+    sleep 0.2
+  done ) &
+XLOOP=$!
+timeout 900 ./gradlew runClient -Pselftest=$M --stacktrace > client.log 2>&1; echo "exit $?" >> client.log; kill $XLOOP 2>/dev/null
+echo "===== SELFTEST RESULTS"; grep -E "SELFTEST (PASS|FAIL)" client.log | cut -c1-200; cat $M/xdo.log 2>/dev/null
 echo "===== CLIENT LOG (filtered)"
 grep -iE "eniock|mixin|SELFTEST|crash|at dev\.|Caused by|Exception|Error|Injection|inject|target|EMIXFAIL" client.log | grep -viE "flite|openal|realms|401|narrator|ALSA" | cut -c1-400 | head -400
 tail -5 client.log | cut -c1-300

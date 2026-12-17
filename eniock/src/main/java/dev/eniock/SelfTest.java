@@ -6,6 +6,7 @@
 package dev.eniock;
 
 import dev.eniock.gui.ClickGuiScreen;
+import dev.eniock.systems.modules.Module;
 import dev.eniock.systems.modules.Modules;
 import net.minecraft.client.Minecraft;
 
@@ -89,6 +90,11 @@ final class SelfTest {
             });
             Thread.sleep(8000);
             Eniock.LOG.info("SELFTEST mixin audit end");
+            try {
+                worldTest(m, dir);
+            } catch (Throwable t) {
+                Eniock.LOG.error("SELFTEST world test failed", t);
+            }
             mark(dir, "done");
             Thread.sleep(500);
             m.execute(m::stop);
@@ -99,6 +105,133 @@ final class SelfTest {
             } catch (Exception ignored) {
             }
         }
+    }
+
+    // ---------------------------------------------------------------- in-world test
+
+    private static final java.util.concurrent.atomic.AtomicInteger ticks = new java.util.concurrent.atomic.AtomicInteger();
+    private static final java.util.concurrent.atomic.AtomicInteger frames3d = new java.util.concurrent.atomic.AtomicInteger();
+    private static final java.util.concurrent.atomic.AtomicInteger frames2d = new java.util.concurrent.atomic.AtomicInteger();
+
+    public static final class Counter {
+        @dev.eniock.events.bus.EventHandler
+        private void onTick(dev.eniock.events.world.TickEvent.Pre e) {
+            ticks.incrementAndGet();
+        }
+
+        @dev.eniock.events.bus.EventHandler
+        private void on3d(dev.eniock.events.render.Render3DEvent e) {
+            frames3d.incrementAndGet();
+        }
+
+        @dev.eniock.events.bus.EventHandler
+        private void on2d(dev.eniock.events.render.Render2DEvent e) {
+            frames2d.incrementAndGet();
+        }
+    }
+
+    private static void check(String what, boolean ok) {
+        Eniock.LOG.info("SELFTEST {} {}", ok ? "PASS" : "FAIL", what);
+    }
+
+    /** Asks the CI script to do a real X11 input action (xdotool) and waits until it is done. */
+    private static void xdo(Path dir, String cmd) throws Exception {
+        Path req = dir.resolve("req");
+        Files.writeString(dir.resolve("req.tmp"), cmd);
+        Files.move(dir.resolve("req.tmp"), req, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+        long until = System.currentTimeMillis() + 15000;
+        while (Files.exists(req) && System.currentTimeMillis() < until) Thread.sleep(100);
+        Thread.sleep(700);
+    }
+
+    private static <T> T onMain(Minecraft m, java.util.function.Supplier<T> s) throws Exception {
+        return m.submit(s).get();
+    }
+
+    private static void worldTest(Minecraft m, Path dir) throws Exception {
+        Eniock.LOG.info("SELFTEST creating world");
+        m.execute(() -> {
+            net.minecraft.world.level.LevelSettings ls = new net.minecraft.world.level.LevelSettings("eniock-test",
+                net.minecraft.world.level.GameType.SURVIVAL, net.minecraft.world.level.LevelSettings.DifficultySettings.DEFAULT,
+                true, net.minecraft.world.level.WorldDataConfiguration.DEFAULT);
+            m.createWorldOpenFlows().createFreshLevel("eniock-test-" + System.currentTimeMillis(), ls,
+                new net.minecraft.world.level.levelgen.WorldOptions(12345L, false, false),
+                net.minecraft.world.level.levelgen.presets.WorldPresets::createNormalWorldDimensions,
+                new net.minecraft.client.gui.screens.TitleScreen());
+        });
+        long until = System.currentTimeMillis() + 240_000;
+        while (System.currentTimeMillis() < until) {
+            boolean in = onMain(m, () -> m.player != null && m.level != null && m.gui.screen() == null);
+            if (in) break;
+            Thread.sleep(500);
+        }
+        check("world joined", onMain(m, () -> m.player != null));
+        if (m.player == null) return;
+        Thread.sleep(4000);
+
+        Counter counter = new Counter();
+        Eniock.EVENT_BUS.subscribe(counter);
+        Thread.sleep(3000);
+        check("TickEvent fires (" + ticks.get() + " in 3s)", ticks.get() > 20);
+        check("Render3DEvent fires (" + frames3d.get() + " in 3s)", frames3d.get() > 5);
+        check("Render2DEvent fires (" + frames2d.get() + " in 3s)", frames2d.get() > 5);
+        shot(m, "w1-world");
+
+        // modules enabled from the config before joining must be subscribed now
+        for (Module mod : Modules.get().getActive())
+            check("active module subscribed: " + mod.name, !mod.autoSubscribe || Eniock.EVENT_BUS.isSubscribed(mod));
+
+        // real Insert key through X11
+        xdo(dir, "key Insert");
+        check("Insert opens ClickGUI", onMain(m, () -> m.gui.screen() instanceof ClickGuiScreen));
+        if (!(onMain(m, () -> m.gui.screen()) instanceof ClickGuiScreen)) {
+            m.execute(() -> m.gui.setScreen(new ClickGuiScreen()));
+            Thread.sleep(1500);
+        }
+        Thread.sleep(1200);
+        // real mouse click on the "Movement" category
+        int[] cat = onMain(m, () -> ((ClickGuiScreen) m.gui.screen()).selfTestCategoryPos(1));
+        xdo(dir, "mousemove " + cat[0] + " " + cat[1] + " click 1");
+        check("click switches category", onMain(m, () -> ((ClickGuiScreen) m.gui.screen()).selfTestCategory() == dev.eniock.systems.modules.Categories.Movement));
+        Thread.sleep(800);
+        // real click on the first module's toggle (AirJump in Movement)
+        Module first = Modules.get().getGroup(dev.eniock.systems.modules.Categories.Movement).get(0);
+        boolean before = first.isActive();
+        int[] tg = onMain(m, () -> ((ClickGuiScreen) m.gui.screen()).selfTestFirstTogglePos());
+        xdo(dir, "mousemove " + tg[0] + " " + tg[1] + " click 1");
+        check("click toggles " + first.name, first.isActive() != before);
+        check(first.name + " subscribed after GUI toggle", !first.isActive() || Eniock.EVENT_BUS.isSubscribed(first));
+        shot(m, "w2-gui-in-world");
+        xdo(dir, "key Escape");
+        Thread.sleep(800);
+        check("Escape closes ClickGUI", onMain(m, () -> m.gui.screen() == null));
+
+        // behaviour checks
+        Module sprint = Modules.get().get("sprint");
+        Module fullbright = Modules.get().get("fullbright");
+        Module esp = Modules.get().get("esp");
+        m.execute(() -> {
+            if (!sprint.isActive()) sprint.toggle();
+            if (!fullbright.isActive()) fullbright.toggle();
+            if (!esp.isActive()) esp.toggle();
+        });
+        xdo(dir, "keydown w");
+        Thread.sleep(1500);
+        check("Sprint makes player sprint", onMain(m, () -> m.player.isSprinting()));
+        xdo(dir, "keyup w");
+        check("Sprint subscribed", Eniock.EVENT_BUS.isSubscribed(sprint));
+        check("Fullbright subscribed", Eniock.EVENT_BUS.isSubscribed(fullbright));
+
+        // keybind toggle with a real key
+        Module nofall = Modules.get().get("no-fall");
+        boolean nfBefore = nofall.isActive();
+        m.execute(() -> nofall.keybind.set(true, com.mojang.blaze3d.platform.InputConstants.KEY_N));
+        xdo(dir, "key n");
+        check("module keybind (N) toggles no-fall", nofall.isActive() != nfBefore);
+        Thread.sleep(1000);
+        shot(m, "w3-modules-on");
+        Thread.sleep(1000);
+        Eniock.EVENT_BUS.unsubscribe(counter);
     }
 
     private static void shot(Minecraft mc, String name) {

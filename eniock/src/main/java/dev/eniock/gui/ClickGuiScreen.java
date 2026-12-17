@@ -121,6 +121,24 @@ public class ClickGuiScreen extends Screen {
         scroll.snap(scrollTarget);
     }
 
+    /** CI self test: window pixel position of the first module's toggle on the current page. */
+    public int[] selfTestFirstTogglePos() {
+        float x = LIST_X + LIST_W - 16 - 20, y = BODY_Y + 32;
+        double sc = minecraft.getWindow().getGuiScale();
+        return new int[]{(int) ((ox + x * S) * sc), (int) ((oy + y * S) * sc)};
+    }
+
+    /** CI self test: window pixel position of a sidebar category. */
+    public int[] selfTestCategoryPos(int index) {
+        float x = 100, y = 124 + index * 48 + 22;
+        double sc = minecraft.getWindow().getGuiScale();
+        return new int[]{(int) ((ox + x * S) * sc), (int) ((oy + y * S) * sc)};
+    }
+
+    public Category selfTestCategory() {
+        return category;
+    }
+
     /** Used by the CI self test only. */
     public void selfTestStep(int step) {
         switch (step) {
