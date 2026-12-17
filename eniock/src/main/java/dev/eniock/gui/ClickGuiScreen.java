@@ -125,14 +125,18 @@ public class ClickGuiScreen extends Screen {
     public int[] selfTestFirstTogglePos() {
         float x = LIST_X + LIST_W - 16 - 20, y = BODY_Y + 32;
         double sc = minecraft.getWindow().getGuiScale();
-        return new int[]{(int) ((ox + x * S) * sc), (int) ((oy + y * S) * sc)};
+        var win = minecraft.getWindow();
+        dev.eniock.Eniock.LOG.info("TRACE window x={} y={} w={} h={} scale={}", win.getX(), win.getY(), win.getWidth(), win.getHeight(), sc);
+        return new int[]{win.getX() + (int) ((ox + x * S) * sc), win.getY() + (int) ((oy + y * S) * sc)};
     }
 
     /** CI self test: window pixel position of a sidebar category. */
     public int[] selfTestCategoryPos(int index) {
         float x = 100, y = 124 + index * 48 + 22;
         double sc = minecraft.getWindow().getGuiScale();
-        return new int[]{(int) ((ox + x * S) * sc), (int) ((oy + y * S) * sc)};
+        var win = minecraft.getWindow();
+        dev.eniock.Eniock.LOG.info("TRACE window x={} y={} w={} h={} scale={}", win.getX(), win.getY(), win.getWidth(), win.getHeight(), sc);
+        return new int[]{win.getX() + (int) ((ox + x * S) * sc), win.getY() + (int) ((oy + y * S) * sc)};
     }
 
     public Category selfTestCategory() {
