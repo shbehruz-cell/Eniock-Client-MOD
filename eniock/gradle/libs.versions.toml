@@ -1,0 +1,17 @@
+[versions]
+# Fabric (https://fabricmc.net/develop)
+jdk = "25"
+minecraft = "26.4"
+fabric-loader = "0.20.1"
+fabric-api = "0.169.2+26.4"
+loom = "1.19-SNAPSHOT"
+# ModMenu (https://github.com/TerraformersMC/ModMenu)
+modmenu = "21.0.0"
+
+[libraries]
+minecraft = { module = "com.mojang:minecraft", version.ref = "minecraft" }
+fabric-loader = { module = "net.fabricmc:fabric-loader", version.ref = "fabric-loader" }
+modmenu = { module = "maven.modrinth:modmenu", version.ref = "modmenu" }
+
+[plugins]
+fabric-loom = { id = "net.fabricmc.fabric-loom", version.ref = "loom" }

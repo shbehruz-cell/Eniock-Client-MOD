@@ -1,0 +1,178 @@
+/*
+ * This file is part of Eniock (https://github.com/shbehruz-cell/Eniock-Client-MOD).
+ * Licensed under the GNU General Public License v3.0 or later.
+ */
+
+package dev.eniock.systems.modules;
+
+import dev.eniock.utils.misc.Lang;
+
+/** Every module the client ships, plus its Uzbek ClickGUI description. */
+final class ModuleRegistry {
+    private ModuleRegistry() {
+    }
+
+    static void registerAll(Modules m) {
+        Lang.putModule("aim-assist", "Ko'zlashni nishon tomon yumshoq tortadi.");
+        Lang.putModule("air-jump", "Havoda ham sakray olasiz.");
+        Lang.putModule("air-place", "Havoda blok qo'yadi.");
+        Lang.putModule("anchor", "Teshik ustida to'xtab, ichiga tushirib qo'yadi.");
+        Lang.putModule("anchor-aura", "Respawn anchor bilan avtomatik portlatadi.");
+        Lang.putModule("anti-hunger", "Ochlikni sekinlashtiradi.");
+        Lang.putModule("anti-void", "Bo'shliqqa tushishdan saqlaydi.");
+        Lang.putModule("auto-armor", "Eng yaxshi sovutni avtomatik kiyadi.");
+        Lang.putModule("auto-city", "Raqib surroundini buzadi.");
+        Lang.putModule("auto-clicker", "Avtomatik bosadi.");
+        Lang.putModule("auto-eat", "Och qolganda avtomatik ovqat yeydi.");
+        Lang.putModule("auto-exp", "Sovutni EXP bilan tuzatadi.");
+        Lang.putModule("auto-gap", "Oltin olmani avtomatik yeydi.");
+        Lang.putModule("auto-jump", "Avtomatik sakraydi.");
+        Lang.putModule("auto-log", "Xavf tug'ilganda serverdan chiqadi.");
+        Lang.putModule("auto-mend", "Mending buyumlarni tuzatadi.");
+        Lang.putModule("auto-reconnect", "Serverga qayta ulanadi.");
+        Lang.putModule("auto-replenish", "Hotbardagi tugagan buyumlarni to'ldiradi.");
+        Lang.putModule("auto-respawn", "O'lgach darhol qayta tiriladi.");
+        Lang.putModule("auto-tool", "Eng mos asbobni tanlaydi.");
+        Lang.putModule("auto-totem", "Totemni avtomatik ikkinchi qo'lga qo'yadi.");
+        Lang.putModule("auto-trap", "Raqibni bloklar ichiga qamaydi.");
+        Lang.putModule("auto-walk", "O'zi oldinga yuradi.");
+        Lang.putModule("auto-weapon", "Eng kuchli qurolni tanlaydi.");
+        Lang.putModule("auto-web", "Raqib ostiga o'rgimchak to'ri qo'yadi.");
+        Lang.putModule("bed-aura", "Nether/Endda karavotlarni qo'yib portlatadi.");
+        Lang.putModule("blink", "Harakat paketlarini vaqtincha ushlab turadi.");
+        Lang.putModule("block-selection", "Tanlangan blok ko'rinishini o'zgartiradi.");
+        Lang.putModule("bow-aimbot", "Kamonni nishonga avtomatik qaratadi.");
+        Lang.putModule("breadcrumbs", "Yurgan yo'lingizni chizib boradi.");
+        Lang.putModule("camera-tweaks", "Kamera sozlamalarini o'zgartiradi.");
+        Lang.putModule("chest-stealer", "Sandiqni bir zumda bo'shatadi.");
+        Lang.putModule("chest-swap", "Nagrudnik va elitrani almashtiradi.");
+        Lang.putModule("criticals", "Har bir zarbani kritik zarbaga aylantiradi.");
+        Lang.putModule("crystal-aura", "End kristallarni avtomatik qo'yib portlatadi.");
+        Lang.putModule("esp", "O'yinchilar va moblarni devor orqali ko'rsatadi.");
+        Lang.putModule("exp-thrower", "EXP shishalarini otadi.");
+        Lang.putModule("fast-climb", "Narvonlarga tezroq chiqasiz.");
+        Lang.putModule("fast-use", "Buyumlarni kutmasdan ishlatadi.");
+        Lang.putModule("flight", "Havoda ucha olasiz.");
+        Lang.putModule("free-look", "Boshni burmasdan atrofga qaraysiz.");
+        Lang.putModule("freecam", "Kamerani tanadan ajratib uchirasiz.");
+        Lang.putModule("fullbright", "Qorong'ida ham hamma narsa yorug'.");
+        Lang.putModule("gui-move", "Menyu ochiq bo'lsa ham yura olasiz.");
+        Lang.putModule("high-jump", "Balandroq sakraysiz.");
+        Lang.putModule("hitboxes", "Nishonlarning hitboxini kattalashtiradi.");
+        Lang.putModule("hole-esp", "Xavfsiz teshiklarni ko'rsatadi.");
+        Lang.putModule("hole-filler", "Yaqin atrofdagi teshiklarni to'ldiradi.");
+        Lang.putModule("instant-rebreak", "Bir xil blokni darhol qayta buzadi.");
+        Lang.putModule("jesus", "Suv ustida yurasiz.");
+        Lang.putModule("kill-aura", "Yaqin atrofdagi nishonlarga avtomatik hujum qiladi.");
+        Lang.putModule("middle-click-extra", "O'rta tugmaga qo'shimcha amal beradi.");
+        Lang.putModule("name-protect", "Ismingizni ekranda yashiradi.");
+        Lang.putModule("nametags", "Kattaroq va ma'lumotli ism yorliqlari.");
+        Lang.putModule("no-fall", "Yiqilishdan zarar olmaysiz.");
+        Lang.putModule("no-render", "Ekrandagi ortiqcha effektlarni yashiradi.");
+        Lang.putModule("no-slow", "Ovqat yeyayotganda sekinlashmaysiz.");
+        Lang.putModule("nuker", "Atrofdagi bloklarni buzadi.");
+        Lang.putModule("offhand", "Ikkinchi qo'lga kerakli buyumni qo'yadi.");
+        Lang.putModule("panic", "Barcha modullarni bir zumda o'chiradi.");
+        Lang.putModule("parkour", "Blok chetida avtomatik sakraydi.");
+        Lang.putModule("reach", "Yetish masofasini oshiradi.");
+        Lang.putModule("reverse-step", "Pastga tezroq tushasiz.");
+        Lang.putModule("safe-walk", "Blok chetidan yiqilmaysiz.");
+        Lang.putModule("scaffold", "Oyog'ingiz ostiga blok qo'yib boradi.");
+        Lang.putModule("self-trap", "O'zingizni bloklar bilan himoyalaydi.");
+        Lang.putModule("spam", "Chatga xabar yuboradi.");
+        Lang.putModule("speed", "Yurish tezligini oshiradi.");
+        Lang.putModule("speed-mine", "Bloklarni tezroq qazaydi.");
+        Lang.putModule("spider", "Devorlarga tirmashib chiqasiz.");
+        Lang.putModule("sprint", "Doim yugurish holatida yurasiz.");
+        Lang.putModule("step", "Bloklarga bir qadamda chiqasiz.");
+        Lang.putModule("storage-esp", "Sandiq va shulkerlarni devor orqali ko'rsatadi.");
+        Lang.putModule("surround", "Oyog'ingiz atrofini obsidian bilan o'raydi.");
+        Lang.putModule("time-changer", "Kun vaqtini o'zgartiradi (faqat sizda).");
+        Lang.putModule("timer", "O'yin tezligini o'zgartiradi.");
+        Lang.putModule("tracers", "Nishonlarga chiziq tortadi.");
+        Lang.putModule("trigger-bot", "Nishonga qaraganda o'zi bosadi.");
+        Lang.putModule("velocity", "Zarbadan keyingi orqaga itarilishni kamaytiradi.");
+        Lang.putModule("zoom", "Kamerani yaqinlashtiradi.");
+
+        m.add(new dev.eniock.systems.modules.combat.AimAssist());
+        m.add(new dev.eniock.systems.modules.movement.AirJump());
+        m.add(new dev.eniock.systems.modules.player.AirPlace());
+        m.add(new dev.eniock.systems.modules.movement.Anchor());
+        m.add(new dev.eniock.systems.modules.combat.AnchorAura());
+        m.add(new dev.eniock.systems.modules.player.AntiHunger());
+        m.add(new dev.eniock.systems.modules.movement.AntiVoid());
+        m.add(new dev.eniock.systems.modules.combat.AutoArmor());
+        m.add(new dev.eniock.systems.modules.combat.AutoCity());
+        m.add(new dev.eniock.systems.modules.player.AutoClicker());
+        m.add(new dev.eniock.systems.modules.player.AutoEat());
+        m.add(new dev.eniock.systems.modules.combat.AutoEXP());
+        m.add(new dev.eniock.systems.modules.player.AutoGap());
+        m.add(new dev.eniock.systems.modules.movement.AutoJump());
+        m.add(new dev.eniock.systems.modules.combat.AutoLog());
+        m.add(new dev.eniock.systems.modules.player.AutoMend());
+        m.add(new dev.eniock.systems.modules.misc.AutoReconnect());
+        m.add(new dev.eniock.systems.modules.player.AutoReplenish());
+        m.add(new dev.eniock.systems.modules.player.AutoRespawn());
+        m.add(new dev.eniock.systems.modules.player.AutoTool());
+        m.add(new dev.eniock.systems.modules.combat.AutoTotem());
+        m.add(new dev.eniock.systems.modules.combat.AutoTrap());
+        m.add(new dev.eniock.systems.modules.movement.AutoWalk());
+        m.add(new dev.eniock.systems.modules.combat.AutoWeapon());
+        m.add(new dev.eniock.systems.modules.combat.AutoWeb());
+        m.add(new dev.eniock.systems.modules.combat.BedAura());
+        m.add(new dev.eniock.systems.modules.movement.Blink());
+        m.add(new dev.eniock.systems.modules.render.BlockSelection());
+        m.add(new dev.eniock.systems.modules.combat.BowAimbot());
+        m.add(new dev.eniock.systems.modules.render.Breadcrumbs());
+        m.add(new dev.eniock.systems.modules.render.CameraTweaks());
+        m.add(new dev.eniock.systems.modules.player.ChestStealer());
+        m.add(new dev.eniock.systems.modules.player.ChestSwap());
+        m.add(new dev.eniock.systems.modules.combat.Criticals());
+        m.add(new dev.eniock.systems.modules.combat.CrystalAura());
+        m.add(new dev.eniock.systems.modules.render.ESP());
+        m.add(new dev.eniock.systems.modules.player.EXPThrower());
+        m.add(new dev.eniock.systems.modules.movement.FastClimb());
+        m.add(new dev.eniock.systems.modules.player.FastUse());
+        m.add(new dev.eniock.systems.modules.movement.Flight());
+        m.add(new dev.eniock.systems.modules.render.FreeLook());
+        m.add(new dev.eniock.systems.modules.render.Freecam());
+        m.add(new dev.eniock.systems.modules.render.Fullbright());
+        m.add(new dev.eniock.systems.modules.movement.GUIMove());
+        m.add(new dev.eniock.systems.modules.movement.HighJump());
+        m.add(new dev.eniock.systems.modules.combat.Hitboxes());
+        m.add(new dev.eniock.systems.modules.render.HoleESP());
+        m.add(new dev.eniock.systems.modules.combat.HoleFiller());
+        m.add(new dev.eniock.systems.modules.player.InstantRebreak());
+        m.add(new dev.eniock.systems.modules.movement.Jesus());
+        m.add(new dev.eniock.systems.modules.combat.KillAura());
+        m.add(new dev.eniock.systems.modules.player.MiddleClickExtra());
+        m.add(new dev.eniock.systems.modules.player.NameProtect());
+        m.add(new dev.eniock.systems.modules.render.Nametags());
+        m.add(new dev.eniock.systems.modules.movement.NoFall());
+        m.add(new dev.eniock.systems.modules.render.NoRender());
+        m.add(new dev.eniock.systems.modules.movement.NoSlow());
+        m.add(new dev.eniock.systems.modules.world.Nuker());
+        m.add(new dev.eniock.systems.modules.combat.Offhand());
+        m.add(new dev.eniock.systems.modules.misc.Panic());
+        m.add(new dev.eniock.systems.modules.movement.Parkour());
+        m.add(new dev.eniock.systems.modules.player.Reach());
+        m.add(new dev.eniock.systems.modules.movement.ReverseStep());
+        m.add(new dev.eniock.systems.modules.movement.SafeWalk());
+        m.add(new dev.eniock.systems.modules.movement.Scaffold());
+        m.add(new dev.eniock.systems.modules.combat.SelfTrap());
+        m.add(new dev.eniock.systems.modules.misc.Spam());
+        m.add(new dev.eniock.systems.modules.movement.speed.Speed());
+        m.add(new dev.eniock.systems.modules.player.SpeedMine());
+        m.add(new dev.eniock.systems.modules.movement.Spider());
+        m.add(new dev.eniock.systems.modules.movement.Sprint());
+        m.add(new dev.eniock.systems.modules.movement.Step());
+        m.add(new dev.eniock.systems.modules.render.StorageESP());
+        m.add(new dev.eniock.systems.modules.combat.Surround());
+        m.add(new dev.eniock.systems.modules.render.TimeChanger());
+        m.add(new dev.eniock.systems.modules.world.Timer());
+        m.add(new dev.eniock.systems.modules.render.Tracers());
+        m.add(new dev.eniock.systems.modules.combat.TriggerBot());
+        m.add(new dev.eniock.systems.modules.movement.Velocity());
+        m.add(new dev.eniock.systems.modules.render.Zoom());
+    }
+}
