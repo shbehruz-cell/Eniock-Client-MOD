@@ -210,6 +210,22 @@ final class SelfTest {
         check("click toggles " + first.name, waitFor(() -> first.isActive() != before));
         check(first.name + " subscribed after GUI toggle", !first.isActive() || Eniock.EVENT_BUS.isSubscribed(first));
         shot(m, "w2-gui-in-world");
+
+        // search: click the box, type a word with the real keyboard, check the list narrows
+        int[] sb = onMain(m, () -> ((ClickGuiScreen) m.gui.screen()).selfTestSearchPos());
+        int allCount = onMain(m, () -> ((ClickGuiScreen) m.gui.screen()).selfTestVisibleCount());
+        xdo(dir, "wclick " + sb[0] + " " + sb[1]);
+        Thread.sleep(300);
+        xdo(dir, "type sprint");
+        boolean searched = waitFor(() -> onMain(m, () -> {
+            int c = ((ClickGuiScreen) m.gui.screen()).selfTestVisibleCount();
+            return c > 0 && c < allCount;
+        }));
+        int found = onMain(m, () -> ((ClickGuiScreen) m.gui.screen()).selfTestVisibleCount());
+        check("search box filters list (" + allCount + " -> " + found + ")", searched);
+        shot(m, "w2b-search");
+
+        xdo(dir, "key Escape");
         xdo(dir, "key Escape");
         for (int i = 0; i < 40 && onMain(m, () -> m.gui.screen()) != null; i++) Thread.sleep(100);
         check("Escape closes ClickGUI", onMain(m, () -> m.gui.screen() == null));
@@ -274,7 +290,10 @@ final class SelfTest {
                 boolean ticking = ticks.get() > before;
                 boolean noScreen = onMain(m, () -> m.gui.screen() == null);
                 boolean subscribed = onMain(m, () -> !mod.autoSubscribe || Eniock.EVENT_BUS.isSubscribed(mod));
-                boolean good = ticking && noScreen && subscribed;
+                boolean stillActive = onMain(m, mod::isActive);
+                // a module that chose to turn itself off (no target, nothing to do in a flat test
+                // world) is working as intended, so only flag it when it stayed on but unsubscribed
+                boolean good = ticking && noScreen && (subscribed || !stillActive);
                 if (good) ok++; else bad++;
                 check("sweep " + mod.name + (ticking ? "" : " [froze]") + (noScreen ? "" : " [opened screen]") + (subscribed ? "" : " [not subscribed]"), good);
                 m.submit(() -> {

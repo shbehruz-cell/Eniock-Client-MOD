@@ -143,6 +143,19 @@ public class ClickGuiScreen extends Screen {
         return category;
     }
 
+    /** CI self test: number of modules currently shown (after search filter). */
+    public int selfTestVisibleCount() {
+        return visibleModules().size();
+    }
+
+    /** CI self test: pixel position of the search box. */
+    public int[] selfTestSearchPos() {
+        float x = W - PAD - 280 + 140, y = PAD + 8 + 21;
+        double sc = minecraft.getWindow().getGuiScale();
+        var win = minecraft.getWindow();
+        return new int[]{win.getX() + (int) ((ox + x * S) * sc), win.getY() + (int) ((oy + y * S) * sc)};
+    }
+
     /** Used by the CI self test only. */
     public void selfTestStep(int step) {
         switch (step) {
