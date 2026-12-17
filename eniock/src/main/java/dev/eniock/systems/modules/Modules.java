@@ -97,6 +97,7 @@ public class Modules {
 
     @EventHandler(priority = EventPriority.HIGHEST)
     private void onKey(KeyInputEvent event) {
+        if (dev.eniock.Eniock.TRACE) dev.eniock.Eniock.LOG.info("TRACE modules.onKey {} {}", event.key(), event.action);
         if (event.action == KeyAction.Repeat) return;
         onBind(true, event.key(), event.action == KeyAction.Press);
     }
