@@ -292,6 +292,8 @@ final class SelfTest {
                 break;
             }
             int before = ticks.get();
+            // logged before enabling so a render-thread crash still names the culprit
+            Eniock.LOG.info("SELFTEST sweep: enabling {}", mod.name);
             try {
                 m.submit(() -> {
                     if (!mod.isActive()) mod.toggle();
