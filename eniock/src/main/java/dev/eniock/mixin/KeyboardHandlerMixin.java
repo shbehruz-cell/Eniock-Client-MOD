@@ -32,6 +32,7 @@ public abstract class KeyboardHandlerMixin {
 
     @Inject(method = "keyPress", at = @At("HEAD"), cancellable = true)
     private void eniock$onKey(long handle, int action, KeyEvent event, CallbackInfo ci) {
+        if (Eniock.TRACE) Eniock.LOG.info("TRACE keyPress key={} action={} screen={}", event.key(), action, minecraft.gui.screen());
         if (Modules.get() == null || event.key() == InputConstants.UNKNOWN.getValue()) return;
         Input.setKeyState(event.key(), action != InputConstants.RELEASE);
         if (GuiManager.onKey(event.key(), action)) {

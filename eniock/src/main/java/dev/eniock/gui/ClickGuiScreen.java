@@ -461,10 +461,11 @@ public class ClickGuiScreen extends Screen {
             Draw.text(g, m.settings.count() + " sozlama", x + 24 + titleW, y + 17, F.REGULAR, 11, c(LABEL, (int) (255 * (1 - e * 2))));
         }
 
-        hit(tx - 4, y + 16, 48, 32, m::toggle);
+        // row first, toggle last: clicks test the newest region first
         hit(x, y, w, 64, () -> {
             if (!expanded.remove(key)) expanded.add(key);
         });
+        hit(tx - 4, y + 16, 48, 32, m::toggle);
 
         if (e > 0.001f) {
             pushClip(g, x, y + 64, w, sh * e);
@@ -1250,6 +1251,7 @@ public class ClickGuiScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (dev.eniock.Eniock.TRACE) dev.eniock.Eniock.LOG.info("TRACE gui.mouseClicked {} {} btn={} hits={}", event.x(), event.y(), event.button(), hits.size());
         if (closing) return true;
         float x = (float) ((event.x() - ox) / S), y = (float) ((event.y() - oy) / S);
         if (listening != null) {
@@ -1323,6 +1325,7 @@ public class ClickGuiScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
+        if (dev.eniock.Eniock.TRACE) dev.eniock.Eniock.LOG.info("TRACE gui.keyPressed {}", event.key());
         int key = event.key();
         if (closing) return true;
         if (listening != null) {

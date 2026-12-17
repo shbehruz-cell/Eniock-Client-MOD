@@ -11,7 +11,10 @@ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.authlib.GameProfile;
 import dev.eniock.Eniock;
+import dev.eniock.events.entity.player.PlayerMoveEvent;
 import dev.eniock.events.entity.player.SendMovementPacketsEvent;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.phys.Vec3;
 import dev.eniock.systems.modules.Modules;
 import dev.eniock.systems.modules.movement.*;
 import dev.eniock.utils.entity.fakeplayer.FakePlayerEntity;
@@ -37,6 +40,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LocalPlayer.class)
 public abstract class LocalPlayerMixin extends AbstractClientPlayer {
+    @Inject(method = "move(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V", at = @At("HEAD"))
+    private void eniock$onMove(MoverType type, Vec3 movement, CallbackInfo ci) {
+        Eniock.EVENT_BUS.post(PlayerMoveEvent.get(type, movement));
+    }
+
     @Shadow
     public ClientInput input;
 

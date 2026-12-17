@@ -40,6 +40,7 @@ public abstract class MouseHandlerMixin {
 
     @Inject(method = "onButton", at = @At("HEAD"), cancellable = true)
     private void eniock$onMouseButton(long handle, MouseButtonInfo rawButtonInfo, int action, CallbackInfo ci) {
+        if (Eniock.TRACE) Eniock.LOG.info("TRACE onButton btn={} action={} screen={} grabbed={}", rawButtonInfo.button(), action, minecraft.gui.screen(), minecraft.mouseHandler.isMouseGrabbed());
         if (Modules.get() == null) return;
         Input.setButtonState(rawButtonInfo.button(), action != GLFW_RELEASE);
         MouseButtonEvent click = new MouseButtonEvent(getScaledXPos(minecraft.getWindow()), getScaledYPos(minecraft.getWindow()), rawButtonInfo);
