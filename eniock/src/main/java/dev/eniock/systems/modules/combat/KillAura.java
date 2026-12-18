@@ -52,6 +52,17 @@ public class KillAura extends Module {
 
     // General
 
+    private final Setting<AttackMode> attackMode = sgGeneral.add(new EnumSetting.Builder<AttackMode>()
+        .name("mode")
+        .description("""
+                When the aura attacks:
+                - Auto:     Attacks on its own as soon as a target is in range.
+                - OnClick:  Only attacks while you are holding left click.
+            """)
+        .defaultValue(AttackMode.Auto)
+        .build()
+    );
+
     private final Setting<AttackItems> attackWhenHolding = sgGeneral.add(new EnumSetting.Builder<AttackItems>()
         .name("attack-when-holding")
         .description("Only attacks an entity when a specified item is in your hand.")
@@ -99,13 +110,6 @@ public class KillAura extends Module {
                 - None:     Attack them as normal
             """)
         .defaultValue(ShieldMode.None)
-        .build()
-    );
-
-    private final Setting<Boolean> onlyOnClick = sgGeneral.add(new BoolSetting.Builder()
-        .name("only-on-click")
-        .description("Only attacks when holding left click.")
-        .defaultValue(false)
         .build()
     );
 
@@ -292,7 +296,7 @@ public class KillAura extends Module {
             stopAttacking();
             return;
         }
-        if (onlyOnClick.get() && !mc.options.keyAttack.isDown()) {
+        if (attackMode.get() == AttackMode.OnClick && !mc.options.keyAttack.isDown()) {
             stopAttacking();
             return;
         }
@@ -492,6 +496,11 @@ public class KillAura extends Module {
     public String getInfoString() {
         if (!targets.isEmpty()) return EntityUtils.getName(getTarget());
         return null;
+    }
+
+    public enum AttackMode {
+        Auto,
+        OnClick
     }
 
     public enum AttackItems {

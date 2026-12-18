@@ -50,6 +50,10 @@ final class ModuleRegistry {
         Lang.putModule("criticals", "Har bir zarbani kritik zarbaga aylantiradi.");
         Lang.putModule("crystal-aura", "End kristallarni avtomatik qo'yib portlatadi.");
         Lang.putModule("crystal-rehit", "Qo'yilgan kristallarni darhol urib portlatadi.");
+        Lang.putModule("amethyst-finder", "Ametist geodalarni (budding, cluster) devor orqali topadi.");
+        Lang.putModule("search", "Tanlangan bloklarni (olmos, debris, spawner) devor orqali ko'rsatadi.");
+        Lang.putModule("stash-finder", "Sandiqlar zichligi bo'yicha base va stashlarni topadi.");
+        Lang.putModule("seed-finder", "Dunyo seedini ko'rsatadi (singleplayer to'g'ridan, serverda /seed).");
         Lang.putModule("esp", "O'yinchilar va moblarni devor orqali ko'rsatadi.");
         Lang.putModule("exp-thrower", "EXP shishalarini otadi.");
         Lang.putModule("fast-climb", "Narvonlarga tezroq chiqasiz.");
@@ -97,6 +101,10 @@ final class ModuleRegistry {
         Lang.putModule("zoom", "Kamerani yaqinlashtiradi.");
 
         m.add(new dev.eniock.systems.modules.combat.AimAssist());
+        m.add(new dev.eniock.systems.modules.donut.AmethystFinder());
+        m.add(new dev.eniock.systems.modules.donut.Search());
+        m.add(new dev.eniock.systems.modules.donut.StashFinder());
+        m.add(new dev.eniock.systems.modules.world.SeedFinder());
         m.add(new dev.eniock.systems.modules.movement.AirJump());
         m.add(new dev.eniock.systems.modules.player.AirPlace());
         m.add(new dev.eniock.systems.modules.movement.Anchor());

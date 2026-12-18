@@ -63,7 +63,11 @@ public final class Lang {
             {"elytra", "Elitra"}, {"crystals", "Kristallar"}, {"obsidian", "Obsidian"}, {"totem", "Totem"},
             {"fall-distance", "Yiqilish masofasi"}, {"min-health", "Min jon"}, {"reach", "Yetish masofasi"},
             {"zoom", "Kattalashtirish"}, {"scroll-sensitivity", "G'ildirak sezgirligi"}, {"cinematic", "Kinematik"},
-            {"chat-feedback", "Chat xabari"}, {"radius", "Radius"}, {"tick-delay", "Tik kechikishi"}
+            {"chat-feedback", "Chat xabari"}, {"radius", "Radius"}, {"tick-delay", "Tik kechikishi"},
+            {"budding-amethyst", "Budding ametist"}, {"clusters", "Clusterlar"}, {"amethyst-block", "Ametist blok"},
+            {"max-count", "Maks soni"}, {"chests", "Sandiqlar"}, {"shulkers", "Shulkerlar"},
+            {"ender-chests", "Ender sandiqlar"}, {"other", "Boshqalar"}, {"save-to-file", "Faylga saqlash"},
+            {"try-seed-command", "/seed buyrug'ini sinash"}
         };
         for (String[] e : s) SETTINGS.put(e[0], e[1]);
     }

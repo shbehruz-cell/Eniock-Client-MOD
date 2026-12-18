@@ -292,9 +292,33 @@ final class SelfTest {
         shot(m, "w3-modules-on");
         Thread.sleep(1000);
 
+        configTest(m);
+
         sweepAllModules(m);
 
         Eniock.EVENT_BUS.unsubscribe(counter);
+    }
+
+    /** Saves a module's state, changes it, loads the config back, and confirms it was restored. */
+    private static void configTest(Minecraft m) throws Exception {
+        dev.eniock.systems.modules.render.Fullbright probe =
+            Modules.get().get(dev.eniock.systems.modules.render.Fullbright.class);
+        if (probe == null) {
+            check("config probe module present", false);
+            return;
+        }
+        String cfg = dev.eniock.systems.config.ConfigManager.active();
+        m.submit(() -> {
+            if (!probe.isActive()) probe.toggle();              // turn it on
+            dev.eniock.systems.config.ConfigManager.saveNow();  // persist on
+            probe.toggle();                                     // turn it off again
+            dev.eniock.systems.config.ConfigManager.load(cfg);  // reload from disk
+            return null;
+        }).get();
+        Thread.sleep(300);
+        check("config roundtrip restores module state", onMain(m, probe::isActive));
+        // leave it off so the sweep starts clean
+        m.submit(() -> { if (probe.isActive()) probe.toggle(); return null; }).get();
     }
 
     /**
