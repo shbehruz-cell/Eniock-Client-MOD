@@ -56,6 +56,12 @@ public final class Hud {
     public static void renderElement(GuiGraphicsExtractor g, HudElement el, boolean editor, int sw, int sh) {
         el.update(editor);
         if (el.w <= 0 || el.h <= 0) return;
+        if (!el.userMoved) {
+            int dx = el.defaultX(sw);
+            if (dx >= 0) el.x = dx;
+            int dy = el.defaultY(sh);
+            if (dy >= 0) el.y = dy;
+        }
         el.x = Math.max(0, Math.min(el.x, sw - el.sw()));
         el.y = Math.max(0, Math.min(el.y, sh - el.sh()));
         g.pose().pushMatrix();

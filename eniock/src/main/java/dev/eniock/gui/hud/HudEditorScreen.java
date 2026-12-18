@@ -58,6 +58,12 @@ public final class HudEditorScreen extends Screen {
         for (HudElement el : Hud.elements()) {
             el.update(true);
             if (el.w <= 0 || el.h <= 0) continue;
+            if (!el.userMoved) {
+                int dx = el.defaultX(width);
+                if (dx >= 0) el.x = dx;
+                int dy = el.defaultY(height);
+                if (dy >= 0) el.y = dy;
+            }
             el.x = Math.max(0, Math.min(el.x, width - el.sw()));
             el.y = Math.max(0, Math.min(el.y, height - el.sh()));
 
@@ -198,6 +204,7 @@ public final class HudEditorScreen extends Screen {
             c.x = f.x;
             c.y = f.y;
             c.scale = f.scale;
+            c.userMoved = f.userMoved;
         }
         selected = null;
         Hud.save();
@@ -232,6 +239,7 @@ public final class HudEditorScreen extends Screen {
 
         dragging.x = Math.max(0, Math.min(nx, width - sw));
         dragging.y = Math.max(0, Math.min(ny, height - sh));
+        dragging.userMoved = true;
         return true;
     }
 

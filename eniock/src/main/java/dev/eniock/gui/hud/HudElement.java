@@ -31,6 +31,8 @@ public abstract class HudElement {
     public boolean background = true;
     public int x, y;
     public double scale = 1.0;
+    /** True once the user has dragged this element; until then it may snap to a default anchor. */
+    public boolean userMoved = false;
 
     /** Current size in unscaled pixels, set by {@link #update}. */
     public int w, h;
@@ -48,6 +50,18 @@ public abstract class HudElement {
 
     /** Draw the element at the origin (the manager has already translated + scaled). */
     public abstract void draw(GuiGraphicsExtractor g);
+
+    /**
+     * Preferred anchor on screen before the user has moved the element. Return -1 to keep the stored
+     * position. The manager applies these each frame while {@link #userMoved} is false.
+     */
+    public int defaultX(int screenW) {
+        return -1;
+    }
+
+    public int defaultY(int screenH) {
+        return -1;
+    }
 
     /** Scaled width/height, for layout and the editor's hit box. */
     public int sw() {
@@ -74,6 +88,7 @@ public abstract class HudElement {
         o.addProperty("x", x);
         o.addProperty("y", y);
         o.addProperty("scale", scale);
+        o.addProperty("userMoved", userMoved);
         return o;
     }
 
@@ -83,5 +98,6 @@ public abstract class HudElement {
         if (o.has("x")) x = o.get("x").getAsInt();
         if (o.has("y")) y = o.get("y").getAsInt();
         if (o.has("scale")) scale = o.get("scale").getAsDouble();
+        if (o.has("userMoved")) userMoved = o.get("userMoved").getAsBoolean();
     }
 }

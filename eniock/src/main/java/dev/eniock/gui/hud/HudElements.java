@@ -12,9 +12,16 @@ import dev.eniock.systems.modules.Module;
 import dev.eniock.systems.modules.Modules;
 import dev.eniock.systems.modules.combat.KillAura;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.PlayerFaceExtractor;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.world.item.ItemStack;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -224,25 +231,85 @@ public final class HudElements {
     // ----------------------------------------------------------- custom elements
 
     public static final class Watermark extends HudElement {
-        private String fps = "0 FPS";
+        private static final int PILL = 0xE6121219, GREEN = 0xFF78D28C, SEP_COL = 0xFF4A4E5C;
+        private static final float PAD_L = 11, LOGO = 13, GAP = 7, NAME = 12, MID = 22, PAD_R = 13;
+        private static final float HEIGHT = 21, STAT_NUM = 12, STAT_LBL = 9;
+        private static final String SEP = " · ";
+
+        private int fps, ping, cpu;
+        private boolean online;
 
         public Watermark() {
             super("watermark", "Watermark", true, 4, 4);
         }
 
         @Override
+        public int defaultX(int screenW) {
+            return Math.max(0, (screenW - sw()) / 2); // top-centre
+        }
+
+        @Override
+        public int defaultY(int screenH) {
+            return 4;
+        }
+
+        @Override
         public void update(boolean editor) {
-            fps = Eniock.mc.getFps() + " FPS";
-            w = (int) Math.ceil(Draw.width("Eniock", F.BOLD, 10) + Draw.width(fps, F.REGULAR, 8) + 30);
-            h = 18;
+            fps = Eniock.mc.getFps();
+            cpu = dev.eniock.utils.misc.SystemStats.cpuPercent();
+            online = mc.player != null && mc.getConnection() != null;
+            if (online) {
+                var info = mc.getConnection().getPlayerInfo(mc.player.getUUID());
+                ping = info != null ? info.getLatency() : 0;
+            } else {
+                ping = 0;
+            }
+            w = (int) Math.ceil(PAD_L + LOGO + GAP + Draw.width("Eniock", F.BOLD, NAME) + MID + statsWidth() + PAD_R);
+            h = (int) HEIGHT;
+        }
+
+        /** Right-hand stats as {number, numberColor, label} triples. */
+        private List<Object[]> segments() {
+            List<Object[]> l = new ArrayList<>();
+            l.add(new Object[]{Integer.toString(fps), accent(), " FPS"});
+            if (online) l.add(new Object[]{Integer.toString(ping), GREEN, " ms"});
+            l.add(new Object[]{Integer.toString(cpu), accent(), "% CPU"});
+            return l;
+        }
+
+        private float statsWidth() {
+            List<Object[]> segs = segments();
+            float total = 0;
+            for (int i = 0; i < segs.size(); i++) {
+                total += Draw.width((String) segs.get(i)[0], F.BOLD, STAT_NUM)
+                    + Draw.width((String) segs.get(i)[2], F.SEMIBOLD, STAT_LBL);
+                if (i < segs.size() - 1) total += Draw.width(SEP, F.SEMIBOLD, STAT_LBL);
+            }
+            return total;
         }
 
         @Override
         public void draw(GuiGraphicsExtractor g) {
-            Draw.round(g, 0, 0, w, h, 6, BG);
-            Draw.circle(g, 12, 9, 3, accent());
-            Draw.text(g, "Eniock", 19, 4, F.BOLD, 10, TEXT);
-            Draw.text(g, fps, 25 + Draw.width("Eniock", F.BOLD, 10), 5.5f, F.REGULAR, 8, MUTED);
+            Draw.round(g, 0, 0, w, h, h / 2f, PILL); // fully rounded pill
+            float cy = h / 2f;
+            Draw.icon(g, "logo", PAD_L, (h - LOGO) / 2f, LOGO, accent());
+            Draw.text(g, "Eniock", PAD_L + LOGO + GAP, cy - NAME / 2f, F.BOLD, NAME, TEXT);
+
+            float sx = w - PAD_R - statsWidth();
+            List<Object[]> segs = segments();
+            for (int i = 0; i < segs.size(); i++) {
+                String num = (String) segs.get(i)[0];
+                int col = (Integer) segs.get(i)[1];
+                String lbl = (String) segs.get(i)[2];
+                Draw.text(g, num, sx, cy - STAT_NUM / 2f, F.BOLD, STAT_NUM, col);
+                sx += Draw.width(num, F.BOLD, STAT_NUM);
+                Draw.text(g, lbl, sx, cy - STAT_LBL / 2f + 0.5f, F.SEMIBOLD, STAT_LBL, MUTED);
+                sx += Draw.width(lbl, F.SEMIBOLD, STAT_LBL);
+                if (i < segs.size() - 1) {
+                    Draw.text(g, SEP, sx, cy - STAT_LBL / 2f + 0.5f, F.SEMIBOLD, STAT_LBL, SEP_COL);
+                    sx += Draw.width(SEP, F.SEMIBOLD, STAT_LBL);
+                }
+            }
         }
     }
 
@@ -290,27 +357,51 @@ public final class HudElements {
     }
 
     public static final class TargetInfo extends HudElement {
+        private static final int PAD = 8, HEAD = 36, HEAD_GAP = 10;
+        private static final int ITEM = 16, ITEM_GAP = 2, SEP_W = 8, PANEL_H = 46;
+        private static final int SEP_COL = 0x55FFFFFF;
+        private static final Identifier HEART = Identifier.fromNamespaceAndPath("minecraft", "hud/heart/full");
+
+        private LivingEntity target;
+        private PlayerSkin skin;
         private String tName = "";
-        private float hp, max;
-        private boolean has;
+        private float hp;
+        private boolean has, isPlayer, demo;
 
         public TargetInfo() {
             super("target-info", "Target info", false, 6, 300);
         }
 
+        private String hpText() {
+            return String.format(java.util.Locale.ROOT, "%.1f", Math.max(0, hp));
+        }
+
         @Override
         public void update(boolean editor) {
             has = false;
+            isPlayer = false;
+            demo = false;
+            target = null;
+            skin = null;
             Entity t = Modules.get().get(KillAura.class).getTarget();
             if (t instanceof LivingEntity le) {
+                target = le;
                 tName = le.getName().getString();
                 hp = le.getHealth();
-                max = Math.max(1, le.getMaxHealth());
+                isPlayer = le instanceof AbstractClientPlayer;
+                if (isPlayer) skin = ((AbstractClientPlayer) le).getSkin();
+                has = true;
+            } else if (editor && mc.player != null) {
+                target = mc.player;
+                tName = mc.player.getName().getString();
+                hp = mc.player.getHealth();
+                isPlayer = true;
+                skin = mc.player.getSkin();
                 has = true;
             } else if (editor) {
-                tName = "Steve";
-                hp = 14;
-                max = 20;
+                tName = "Target";
+                hp = 19.5f;
+                demo = true;
                 has = true;
             }
             if (!has) {
@@ -318,22 +409,62 @@ public final class HudElements {
                 h = 0;
                 return;
             }
-            w = (int) Math.max(100, Draw.width(tName, F.SEMIBOLD, 9) + 20);
-            h = 26;
+            float headW = isPlayer ? HEAD + HEAD_GAP : 0;
+            float topW = Draw.width(tName, F.BOLD, 12) + 9 + 9 + 3 + Draw.width(hpText(), F.SEMIBOLD, 11);
+            float rowW = 4 * ITEM + 3 * ITEM_GAP + SEP_W + ITEM;
+            w = (int) Math.ceil(PAD + headW + Math.max(topW, rowW) + PAD);
+            h = PANEL_H;
         }
 
         @Override
         public void draw(GuiGraphicsExtractor g) {
             if (!has) return;
-            bg(g);
-            Draw.text(g, tName, 2, 2, F.SEMIBOLD, 9, TEXT);
-            Draw.textRight(g, String.format("%.0f", hp), w - 2, 2, F.REGULAR, 8, MUTED);
-            // health bar
-            float bw = w - 4;
-            Draw.round(g, 2, 15, bw, 6, 3, 0xFF2A2A38);
-            float frac = Math.max(0, Math.min(1, hp / max));
-            int col = Draw.lerp(0xFFE24B4B, 0xFF4ADE80, frac);
-            Draw.round(g, 2, 15, Math.max(2, bw * frac), 6, 3, col);
+            if (background) Draw.round(g, -4, -3, w + 8, h + 6, 7, BG);
+
+            float cx = PAD;
+            if (isPlayer && skin != null) {
+                PlayerFaceExtractor.extractRenderState(g, skin, (int) cx, (h - HEAD) / 2, HEAD);
+                cx += HEAD + HEAD_GAP;
+            }
+
+            // top row: name + real heart + health number
+            Draw.text(g, tName, cx, 8, F.BOLD, 12, TEXT);
+            float hx = cx + Draw.width(tName, F.BOLD, 12) + 9;
+            g.blitSprite(GuiPipeline.TEXTURED, HEART, (int) hx, 8, 9, 9);
+            Draw.text(g, hpText(), hx + 12, 8, F.SEMIBOLD, 11, TEXT);
+
+            // bottom row: real armor + held item
+            int iy = h - 6 - ITEM;
+            int ix = (int) cx;
+            if (demo || target == null) {
+                // editor placeholder when no live target
+                for (int i = 0; i < 4; i++) {
+                    Draw.round(g, ix, iy, ITEM, ITEM, 3, 0x22FFFFFF);
+                    ix += ITEM + ITEM_GAP;
+                }
+            } else {
+                EquipmentSlot[] armor = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+                for (EquipmentSlot s : armor) {
+                    ItemStack st = target.getItemBySlot(s);
+                    if (!st.isEmpty()) {
+                        g.item(st, ix, iy);
+                        g.itemDecorations(mc.font, st, ix, iy);
+                    }
+                    ix += ITEM + ITEM_GAP;
+                }
+            }
+            // separator + held item
+            Draw.rect(g, ix + 2, iy + 1, 1, ITEM - 2, SEP_COL);
+            ix += SEP_W;
+            if (!demo && target != null) {
+                ItemStack hand = target.getItemBySlot(EquipmentSlot.MAINHAND);
+                if (!hand.isEmpty()) {
+                    g.item(hand, ix, iy);
+                    g.itemDecorations(mc.font, hand, ix, iy);
+                }
+            } else {
+                Draw.round(g, ix, iy, ITEM, ITEM, 3, 0x22FFFFFF);
+            }
         }
     }
 }
