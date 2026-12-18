@@ -116,7 +116,8 @@ public class StashFinder extends Module {
 
                 ChunkPos pos = chunk.getPos();
                 rendered.add(pos);
-                if (known.add(pos.toLong())) onNewStash(pos, count);
+                long key = ((long) pos.x() & 0xFFFFFFFFL) | ((long) pos.z() << 32);
+                if (known.add(key)) onNewStash(pos, count);
             }
         }
     }
