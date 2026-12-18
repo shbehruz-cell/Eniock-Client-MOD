@@ -16,17 +16,17 @@ import dev.eniock.settings.Settings;
 import dev.eniock.utils.misc.Keybind;
 import dev.eniock.utils.misc.input.GLFW;
 
-/** Client-wide options shown on the "Sozlamalar" page. */
+/** Client-wide options shown on the "Settings" page. */
 public class ClientSettings {
     private static final ClientSettings INSTANCE = new ClientSettings();
 
     public enum Accent {
-        Binafsha(0x8B7CFF),
-        Firuza(0x4FD1C5),
-        Olov(0xFF7A59),
-        Moviy(0x5B9DFF),
-        Pushti(0xF472B6),
-        Yashil(0x4ADE80);
+        Purple(0x8B7CFF),
+        Teal(0x4FD1C5),
+        Orange(0xFF7A59),
+        Blue(0x5B9DFF),
+        Pink(0xF472B6),
+        Green(0x4ADE80);
 
         public final int rgb;
 
@@ -37,34 +37,34 @@ public class ClientSettings {
 
     public final Settings settings = new Settings();
 
-    private final SettingGroup sgGui = settings.createGroup("Menyu");
+    private final SettingGroup sgGui = settings.createGroup("Menu");
     private final SettingGroup sgHud = settings.createGroup("HUD");
     private final SettingGroup sgChat = settings.createGroup("Chat");
 
     public final Setting<Keybind> guiKey = sgGui.add(new KeybindSetting.Builder()
         .name("gui-key")
-        .description("Menyuni ochish tugmasi.")
+        .description("Key to open the menu.")
         .defaultValue(Keybind.fromKey(GLFW.GLFW_KEY_INSERT))
         .build()
     );
 
     public final Setting<Accent> accent = sgGui.add(new EnumSetting.Builder<Accent>()
         .name("accent")
-        .description("Menyuning asosiy rangi.")
-        .defaultValue(Accent.Binafsha)
+        .description("Accent colour of the menu.")
+        .defaultValue(Accent.Purple)
         .build()
     );
 
     public final Setting<Boolean> animations = sgGui.add(new BoolSetting.Builder()
         .name("animations")
-        .description("Ochilish, o'tish va ro'yxat animatsiyalari.")
+        .description("Opening, switching and list animations.")
         .defaultValue(true)
         .build()
     );
 
     public final Setting<Double> animationSpeed = sgGui.add(new DoubleSetting.Builder()
         .name("animation-speed")
-        .description("Animatsiyalar tezligi.")
+        .description("Animation speed.")
         .defaultValue(1)
         .range(0.3, 3)
         .sliderRange(0.3, 3)
@@ -75,7 +75,7 @@ public class ClientSettings {
 
     public final Setting<Integer> opacity = sgGui.add(new IntSetting.Builder()
         .name("opacity")
-        .description("Menyu foni shaffofligi (%).")
+        .description("Menu background opacity (%).")
         .defaultValue(88)
         .range(40, 100)
         .sliderRange(40, 100)
@@ -84,28 +84,28 @@ public class ClientSettings {
 
     public final Setting<Boolean> blur = sgGui.add(new BoolSetting.Builder()
         .name("blur")
-        .description("Menyu ortidagi o'yinni xiralashtiradi (kuchsiz kompyuterlarda o'chiq qoldiring).")
+        .description("Blurs the game behind the menu (leave off on weak PCs).")
         .defaultValue(false)
         .build()
     );
 
     public final Setting<Boolean> customFont = sgGui.add(new BoolSetting.Builder()
         .name("custom-font")
-        .description("Menyuda Inter shriftidan foydalanadi.")
+        .description("Uses the Inter font in the menu.")
         .defaultValue(true)
         .build()
     );
 
     public final Setting<Keybind> hudKey = sgHud.add(new KeybindSetting.Builder()
         .name("hud-key")
-        .description("HUD editorni ochish tugmasi. Elementlarni surib joylashtirasiz.")
+        .description("Key to open the HUD editor, where you drag elements into place.")
         .defaultValue(Keybind.none())
         .build()
     );
 
     public final Setting<Boolean> chatToggleMessages = sgChat.add(new BoolSetting.Builder()
         .name("toggle-messages")
-        .description("Modul tugma bilan yoqilganda chatga xabar yozadi.")
+        .description("Prints a chat message when a module is toggled with its key.")
         .defaultValue(true)
         .build()
     );

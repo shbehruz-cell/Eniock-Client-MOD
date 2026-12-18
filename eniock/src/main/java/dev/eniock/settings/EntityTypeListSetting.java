@@ -23,14 +23,14 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 public class EntityTypeListSetting extends RegistryListSetting<EntityType<?>, Set<EntityType<?>>> {
-    /** Groups shown in the target picker (Uzbek titles). */
+    /** Groups shown in the target picker. */
     public enum Group {
-        PLAYERS("O'yinchilar"),
-        MONSTERS("Yirtqich mob'lar"),
-        ANIMALS("Hayvonlar"),
-        WATER("Suv mob'lari"),
-        AMBIENT("Ko'rshapalaklar va boshqalar"),
-        MISC("Boshqa");
+        PLAYERS("Players"),
+        MONSTERS("Monsters"),
+        ANIMALS("Animals"),
+        WATER("Water creatures"),
+        AMBIENT("Ambient"),
+        MISC("Misc");
 
         public final String title;
 

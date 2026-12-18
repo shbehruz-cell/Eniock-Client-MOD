@@ -83,7 +83,7 @@ public final class HudElements {
 
     public static final class Coordinates extends TextElement {
         public Coordinates() {
-            super("coordinates", "Koordinatalar", true, 6, 150);
+            super("coordinates", "Coordinates", true, 6, 150);
         }
 
         @Override
@@ -117,7 +117,7 @@ public final class HudElements {
         private double bps;
 
         public Bps() {
-            super("bps", "Tezlik (BPS)", false, 6, 194);
+            super("bps", "Speed (BPS)", false, 6, 194);
         }
 
         @Override
@@ -153,14 +153,14 @@ public final class HudElements {
 
     public static final class Direction extends TextElement {
         public Direction() {
-            super("direction", "Yo'nalish", false, 6, 222);
+            super("direction", "Direction", false, 6, 222);
         }
 
         @Override
         List<String> lines(boolean editor) {
-            if (mc.player == null) return editor ? List.of("Qarash: North") : List.of();
+            if (mc.player == null) return editor ? List.of("Facing: North") : List.of();
             String d = mc.player.getDirection().getName();
-            return List.of("Qarash: " + Character.toUpperCase(d.charAt(0)) + d.substring(1));
+            return List.of("Facing: " + Character.toUpperCase(d.charAt(0)) + d.substring(1));
         }
     }
 
@@ -168,7 +168,7 @@ public final class HudElements {
         private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("HH:mm:ss");
 
         public Clock() {
-            super("clock", "Soat", false, 6, 236);
+            super("clock", "Clock", false, 6, 236);
         }
 
         @Override
@@ -179,7 +179,7 @@ public final class HudElements {
 
     public static final class PlayerName extends TextElement {
         public PlayerName() {
-            super("player-name", "O'yinchi ismi", false, 6, 250);
+            super("player-name", "Player name", false, 6, 250);
         }
 
         @Override
@@ -191,7 +191,7 @@ public final class HudElements {
 
     public static final class Potions extends TextElement {
         public Potions() {
-            super("potions", "Effektlar", false, 6, 270);
+            super("potions", "Effects", false, 6, 270);
         }
 
         @Override
@@ -227,7 +227,7 @@ public final class HudElements {
         private String fps = "0 FPS";
 
         public Watermark() {
-            super("watermark", "Eniock yozuvi", true, 4, 4);
+            super("watermark", "Watermark", true, 4, 4);
         }
 
         @Override
@@ -250,7 +250,7 @@ public final class HudElements {
         private final List<Module> shown = new ArrayList<>();
 
         public ActiveModules() {
-            super("active-modules", "Modullar ro'yxati", true, 0, 4);
+            super("active-modules", "Module list", true, 0, 4);
         }
 
         @Override
@@ -274,7 +274,7 @@ public final class HudElements {
         public void draw(GuiGraphicsExtractor g) {
             if (shown.isEmpty()) {
                 Draw.round(g, 0, 0, w, h, 4, BG);
-                Draw.text(g, "Modullar", 6, 9, F.SEMIBOLD, 9, MUTED);
+                Draw.text(g, "Modules", 6, 9, F.SEMIBOLD, 9, MUTED);
                 return;
             }
             float y = 0;
@@ -295,7 +295,7 @@ public final class HudElements {
         private boolean has;
 
         public TargetInfo() {
-            super("target-info", "Nishon ma'lumoti", false, 6, 300);
+            super("target-info", "Target info", false, 6, 300);
         }
 
         @Override

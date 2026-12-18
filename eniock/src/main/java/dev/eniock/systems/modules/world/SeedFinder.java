@@ -34,7 +34,7 @@ public class SeedFinder extends Module {
     @Override
     public void onActivate() {
         if (mc.player == null || mc.level == null) {
-            error("Avval dunyoga kir.");
+            error("Join a world first.");
             toggle();
             return;
         }
@@ -42,12 +42,12 @@ public class SeedFinder extends Module {
         IntegratedServer server = mc.getSingleplayerServer();
         if (server != null && server.overworld() != null) {
             long seed = server.overworld().getSeed();
-            info("Dunyo seed: %d", seed);
+            info("World seed: %d", seed);
         } else if (trySeedCommand.get()) {
             mc.player.connection.sendCommand("seed");
-            info("Serverga /seed yuborildi — javob chatda ko'rinadi (server ruxsat bersa).");
+            info("Sent /seed to the server — the reply shows in chat (if the server allows it).");
         } else {
-            warning("Serverda seedni to'g'ridan-to'g'ri o'qib bo'lmaydi. /seed ni yoqib ko'r.");
+            warning("The seed cannot be read directly on a server. Try enabling /seed.");
         }
 
         toggle(); // one-shot

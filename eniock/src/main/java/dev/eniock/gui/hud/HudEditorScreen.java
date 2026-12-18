@@ -85,8 +85,8 @@ public final class HudEditorScreen extends Screen {
         int panelH = LIST_Y + els.size() * ROW_H + 44;
         Draw.round(g, PANEL_X, PANEL_Y, PANEL_W, panelH, 8, 0xE60D0D14);
         Draw.text(g, "HUD Editor", PANEL_X + 14, PANEL_Y + 12, F.BOLD, 14, 0xFFE8E8F0);
-        Draw.text(g, "Surib joylashtir · o'ng tugma: yoqish", PANEL_X + 14, PANEL_Y + 32, F.REGULAR, 8, 0xFF9AA0B5);
-        Draw.text(g, "g'ildirak: o'lcham · Esc: saqlab chiqish", PANEL_X + 14, PANEL_Y + 44, F.REGULAR, 8, 0xFF9AA0B5);
+        Draw.text(g, "Drag to place · right-click: toggle", PANEL_X + 14, PANEL_Y + 32, F.REGULAR, 8, 0xFF9AA0B5);
+        Draw.text(g, "scroll: scale · Esc: save & exit", PANEL_X + 14, PANEL_Y + 44, F.REGULAR, 8, 0xFF9AA0B5);
 
         float y = PANEL_Y + LIST_Y;
         for (HudElement el : els) {
@@ -105,7 +105,7 @@ public final class HudEditorScreen extends Screen {
         float by = PANEL_Y + panelH - 32;
         boolean rh = inRect(g.mouseX(), g.mouseY(), PANEL_X + 14, by, PANEL_W - 28, 22);
         Draw.round(g, PANEL_X + 14, by, PANEL_W - 28, 22, 6, rh ? 0x33FF6B6B : 0x22FF6B6B);
-        Draw.textCentered(g, "Hammasini tiklash", PANEL_X + PANEL_W / 2f, by + 7, F.SEMIBOLD, 9, 0xFFFF9A9A);
+        Draw.textCentered(g, "Reset all", PANEL_X + PANEL_W / 2f, by + 7, F.SEMIBOLD, 9, 0xFFFF9A9A);
     }
 
     // ------------------------------------------------------------------ hit testing

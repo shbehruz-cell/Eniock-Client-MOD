@@ -91,14 +91,22 @@ public final class Lang {
     }
 
     public static String moduleDescription(String name, String fallback) {
-        return MODULES.getOrDefault(name, fallback);
+        // UI is English: always use the module's own (English) description.
+        return fallback;
     }
 
     public static String settingTitle(String name) {
-        String uz = SETTINGS.get(name);
-        if (uz != null) return uz;
-        String s = name.replace('-', ' ');
-        if (s.isEmpty()) return s;
-        return Character.toUpperCase(s.charAt(0)) + s.substring(1).toLowerCase(Locale.ROOT);
+        // UI is English: make a readable title from the setting id ("walls-range" -> "Walls Range").
+        String special = TITLE_PARTS.get(name);
+        if (special != null) return special;
+        StringBuilder b = new StringBuilder();
+        for (String part : name.split("[-_ ]")) {
+            if (part.isEmpty()) continue;
+            String sp = TITLE_PARTS.get(part);
+            if (b.length() > 0) b.append(' ');
+            if (sp != null) b.append(sp);
+            else b.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
+        }
+        return b.length() == 0 ? name : b.toString();
     }
 }

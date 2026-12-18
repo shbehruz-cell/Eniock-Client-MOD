@@ -133,7 +133,7 @@ public class StashFinder extends Module {
 
     private void onNewStash(ChunkPos pos, int count) {
         int bx = pos.getMiddleBlockX(), bz = pos.getMiddleBlockZ();
-        if (notify.get()) info("Stash topildi: x=%d z=%d (%d ta sandiq).", bx, bz, count);
+        if (notify.get()) info("Stash found: x=%d z=%d (%d storage blocks).", bx, bz, count);
         if (saveToFile.get()) {
             try {
                 Path file = ConfigManager.folder().getParent().resolve("stashes.csv");

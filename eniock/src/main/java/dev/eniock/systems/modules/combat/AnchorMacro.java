@@ -62,7 +62,7 @@ public class AnchorMacro extends Module {
             target = bhr.getBlockPos().relative(bhr.getDirection());
         }
         if (target == null) {
-            if (chatInfo.get()) error("Mo'ljal yo'q — blokka qarab turing.");
+            if (chatInfo.get()) error("No target — look at a block.");
             toggle();
             return;
         }

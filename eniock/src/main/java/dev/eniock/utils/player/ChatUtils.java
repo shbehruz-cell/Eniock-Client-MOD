@@ -59,7 +59,7 @@ public final class ChatUtils {
 
     public static void sendToggled(Module module, boolean on) {
         send(prefix(null).append(Component.literal(module.title + " ").withStyle(ChatFormatting.WHITE))
-            .append(on ? Component.literal("yoqildi").withStyle(ChatFormatting.GREEN) : Component.literal("o'chirildi").withStyle(ChatFormatting.RED)));
+            .append(on ? Component.literal("enabled").withStyle(ChatFormatting.GREEN) : Component.literal("disabled").withStyle(ChatFormatting.RED)));
     }
 
     /** Sends a chat message or command as the player. */
