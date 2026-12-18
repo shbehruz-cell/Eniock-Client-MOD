@@ -5,79 +5,103 @@
 
 package dev.eniock.gui.hud;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import dev.eniock.Eniock;
 import dev.eniock.events.bus.EventHandler;
 import dev.eniock.events.render.Render2DEvent;
-import dev.eniock.gui.Anim;
-import dev.eniock.gui.render.Draw;
-import dev.eniock.gui.render.Draw.F;
-import dev.eniock.systems.config.ClientSettings;
-import dev.eniock.systems.modules.Module;
-import dev.eniock.systems.modules.Modules;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
 
-import java.util.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 
-/** Watermark (top-left) and the list of enabled modules (top-right), with slide-in animations. */
+/**
+ * Manages the on-screen HUD: a list of movable {@link HudElement}s rendered every frame. Positions,
+ * sizes and on/off state are edited in {@link HudEditorScreen} and saved to config/eniock/hud.json.
+ */
 public final class Hud {
-    private static final Map<Module, Anim> slide = new IdentityHashMap<>();
-    private static final List<Module> shown = new ArrayList<>();
-    private static long last;
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("eniock").resolve("hud.json");
+
+    private static final List<HudElement> ELEMENTS = HudElements.defaults();
 
     private Hud() {
     }
 
     public static void init() {
+        load();
         Eniock.EVENT_BUS.subscribe(Hud.class);
+    }
+
+    public static List<HudElement> elements() {
+        return ELEMENTS;
     }
 
     @EventHandler
     private static void onRender(Render2DEvent event) {
-        ClientSettings cs = ClientSettings.get();
-        if (cs == null) return;
-        long now = System.nanoTime();
-        float dt = last == 0 ? 0 : Math.min(0.1f, (now - last) / 1e9f);
-        last = now;
-        GuiGraphicsExtractor g = event.graphics;
-        int accent = cs.accentColor();
-
-        if (cs.watermark.get()) {
-            String fps = Eniock.mc.getFps() + " FPS";
-            float w = Draw.width("Eniock", F.BOLD, 10) + Draw.width(fps, F.REGULAR, 8) + 30;
-            Draw.round(g, 4, 4, w, 18, 6, 0xB00D0D14);
-            Draw.circle(g, 12, 13, 3, accent);
-            Draw.text(g, "Eniock", 19, 8, F.BOLD, 10, 0xFFE8E8F0);
-            Draw.text(g, fps, 25 + Draw.width("Eniock", F.BOLD, 10), 9.5f, F.REGULAR, 8, 0xFF8A8AA0);
+        // the editor renders the HUD itself (with handles), so stay quiet while it is open
+        if (Eniock.mc.gui.screen() instanceof HudEditorScreen) return;
+        for (HudElement el : ELEMENTS) {
+            if (!el.enabled) continue;
+            renderElement(event.graphics, el, false, event.screenWidth, event.screenHeight);
         }
+    }
 
-        if (!cs.moduleList.get()) return;
-        for (Module m : Modules.get().getAll()) {
-            Anim a = slide.get(m);
-            if (m.isActive()) {
-                if (a == null) slide.put(m, a = new Anim(0));
-                a.to(1);
-                if (!shown.contains(m)) shown.add(m);
-            } else if (a != null) a.to(0);
+    /** Clamps the element on screen, applies its scale and draws it. */
+    public static void renderElement(GuiGraphicsExtractor g, HudElement el, boolean editor, int sw, int sh) {
+        el.update(editor);
+        if (el.w <= 0 || el.h <= 0) return;
+        if (!el.userMoved) {
+            int dx = el.defaultX(sw);
+            if (dx >= 0) el.x = dx;
+            int dy = el.defaultY(sh);
+            if (dy >= 0) el.y = dy;
         }
-        shown.sort(Comparator.comparingDouble(m -> -Draw.width(m.title, F.SEMIBOLD, 9)));
-        float y = 4;
-        int sw = event.screenWidth;
-        Iterator<Module> it = shown.iterator();
-        while (it.hasNext()) {
-            Module m = it.next();
-            Anim a = slide.get(m);
-            float t = a.update(dt, 12);
-            if (!m.isActive() && t < 0.01f) {
-                it.remove();
-                continue;
+        el.x = Math.max(0, Math.min(el.x, sw - el.sw()));
+        el.y = Math.max(0, Math.min(el.y, sh - el.sh()));
+        g.pose().pushMatrix();
+        g.pose().translate(el.x, el.y);
+        if (el.scale != 1.0) g.pose().scale((float) el.scale, (float) el.scale);
+        el.draw(g);
+        g.pose().popMatrix();
+    }
+
+    public static void openEditor() {
+        Eniock.mc.gui.setScreen(new HudEditorScreen());
+    }
+
+    // ----------------------------------------------------------------- persistence
+
+    public static void load() {
+        try {
+            if (!Files.exists(FILE)) return;
+            JsonObject root = JsonParser.parseString(Files.readString(FILE)).getAsJsonObject();
+            for (HudElement el : ELEMENTS) {
+                if (root.has(el.id)) el.fromJson(root.getAsJsonObject(el.id));
             }
-            float tw = Draw.width(m.title, F.SEMIBOLD, 9);
-            float x = sw - 4 - (tw + 12) * t;
-            float h = 14 * t;
-            Draw.rect(g, x, y, tw + 12, h, Draw.alpha(0xB00D0D14, t));
-            Draw.rect(g, sw - 5, y, 1.5f, h, Draw.alpha(accent, t));
-            Draw.text(g, m.title, x + 5, y + 3, F.SEMIBOLD, 9, Draw.alpha(0xFFE8E8F0, t));
-            y += h;
+        } catch (Exception e) {
+            Eniock.LOG.warn("Could not read {}", FILE, e);
         }
+    }
+
+    public static void save() {
+        JsonObject root = new JsonObject();
+        for (HudElement el : ELEMENTS) root.add(el.id, el.toJson());
+        try {
+            Files.createDirectories(FILE.getParent());
+            Files.writeString(FILE, GSON.toJson(root));
+        } catch (Exception e) {
+            Eniock.LOG.warn("Could not save {}", FILE, e);
+        }
+    }
+
+    static boolean isEditorOpen() {
+        Screen s = Eniock.mc.gui.screen();
+        return s instanceof HudEditorScreen;
     }
 }

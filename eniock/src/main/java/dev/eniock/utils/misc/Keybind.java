@@ -101,7 +101,7 @@ public class Keybind {
                 case GLFW.GLFW_MOUSE_BUTTON_LEFT -> "LMB";
                 case GLFW.GLFW_MOUSE_BUTTON_RIGHT -> "RMB";
                 case GLFW.GLFW_MOUSE_BUTTON_MIDDLE -> "MMB";
-                default -> "Mouse " + (value + 1);
+                default -> "Mouse " + value;
             };
         }
         return keyName(value);

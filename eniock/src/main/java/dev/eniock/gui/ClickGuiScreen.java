@@ -100,9 +100,9 @@ public class ClickGuiScreen extends Screen {
     private final ArrayDeque<float[]> clips = new ArrayDeque<>();
     private Drag dragging;
     private TextField focused;
-    private final TextField search = new TextField("Modul qidirish…", 40);
-    private final TextField newConfig = new TextField("Yangi konfig nomi…", 24);
-    private final TextField newFriend = new TextField("O'yinchi nomi…", 16);
+    private final TextField search = new TextField("Search modules…", 40);
+    private final TextField newConfig = new TextField("New config name…", 24);
+    private final TextField newFriend = new TextField("Player name…", 16);
     private final Map<Object, TextField> fields = new IdentityHashMap<>();
     /** What is waiting for a key: a Keybind instance plus a callback. */
     private Keybind listening;
@@ -119,6 +119,51 @@ public class ClickGuiScreen extends Screen {
         indicator.snap(indicatorTarget());
         scrollTarget = scrollMemory.getOrDefault(scrollKey(), 0f);
         scroll.snap(scrollTarget);
+    }
+
+    /** CI self test: window pixel position of the first module's toggle on the current page. */
+    public int[] selfTestFirstTogglePos() {
+        float x = LIST_X + LIST_W - 16 - 20, y = BODY_Y + 32;
+        double sc = minecraft.getWindow().getGuiScale();
+        var win = minecraft.getWindow();
+        dev.eniock.Eniock.LOG.info("TRACE window x={} y={} w={} h={} scale={}", win.getX(), win.getY(), win.getWidth(), win.getHeight(), sc);
+        return new int[]{win.getX() + (int) ((ox + x * S) * sc), win.getY() + (int) ((oy + y * S) * sc)};
+    }
+
+    /** CI self test: window pixel position of a sidebar category. */
+    public int[] selfTestCategoryPos(int index) {
+        float x = 100, y = 124 + index * 48 + 22;
+        double sc = minecraft.getWindow().getGuiScale();
+        var win = minecraft.getWindow();
+        dev.eniock.Eniock.LOG.info("TRACE window x={} y={} w={} h={} scale={}", win.getX(), win.getY(), win.getWidth(), win.getHeight(), sc);
+        return new int[]{win.getX() + (int) ((ox + x * S) * sc), win.getY() + (int) ((oy + y * S) * sc)};
+    }
+
+    public Category selfTestCategory() {
+        return category;
+    }
+
+    /** CI self test: true if the search box currently has keyboard focus. */
+    public boolean selfTestSearchFocused() {
+        return focused == search;
+    }
+
+    /** CI self test: feed a string through the real charTyped path (as if typed). */
+    public void selfTestType(String text) {
+        for (int cp : text.codePoints().toArray()) charTyped(new net.minecraft.client.input.CharacterEvent(cp));
+    }
+
+    /** CI self test: number of modules currently shown (after search filter). */
+    public int selfTestVisibleCount() {
+        return visibleModules().size();
+    }
+
+    /** CI self test: pixel position of the search box. */
+    public int[] selfTestSearchPos() {
+        float x = W - PAD - 280 + 140, y = PAD + 8 + 21;
+        double sc = minecraft.getWindow().getGuiScale();
+        var win = minecraft.getWindow();
+        return new int[]{win.getX() + (int) ((ox + x * S) * sc), win.getY() + (int) ((oy + y * S) * sc)};
     }
 
     /** Used by the CI self test only. */
@@ -281,7 +326,7 @@ public class ClickGuiScreen extends Screen {
         Draw.text(g, "Eniock", 80, 32, F.BOLD, 21, ca(TEXT));
         Draw.text(g, "v" + Eniock.VERSION + " · Fabric 26.4", 80, 58, F.REGULAR, 11, ca(MUTED));
 
-        Draw.text(g, "MODULLAR", 28, 104, F.SEMIBOLD, 11, ca(LABEL));
+        Draw.text(g, "MODULES", 28, 104, F.SEMIBOLD, 11, ca(LABEL));
 
         indicator.to(indicatorTarget());
         float iy = indicator.update(dt, 14);
@@ -307,7 +352,7 @@ public class ClickGuiScreen extends Screen {
         y += 8;
         Draw.text(g, "KLIENT", 28, y + 4, F.SEMIBOLD, 11, ca(LABEL));
         y += 24;
-        String[][] items = {{"configs", "Konfiglar"}, {"settings", "Sozlamalar"}};
+        String[][] items = {{"configs", "Configs"}, {"settings", "Settings"}};
         for (int i = 0; i < 2; i++) {
             Page p = i == 0 ? Page.CONFIGS : Page.SETTINGS;
             boolean sel = page == p;
@@ -381,8 +426,8 @@ public class ClickGuiScreen extends Screen {
         List<Module> mods = visibleModules();
         int on = 0;
         for (Module m : mods) if (m.isActive()) on++;
-        if (search.isEmpty()) renderHeader(g, category.name, on + " / " + mods.size() + " modul yoqilgan", true);
-        else renderHeader(g, "Qidiruv", mods.size() + " ta natija", true);
+        if (search.isEmpty()) renderHeader(g, category.name, on + " / " + mods.size() + " enabled", true);
+        else renderHeader(g, "Search", mods.size() + " results", true);
 
         float vy = BODY_Y, vh = BODY_B - BODY_Y;
         float y = vy - scroll.update(dt, 16);
@@ -440,13 +485,14 @@ public class ClickGuiScreen extends Screen {
         float titleW = Draw.width(m.title, F.SEMIBOLD, 15);
         Draw.text(g, Draw.fit(m.displayDescription(), F.REGULAR, 12.5f, descMax), x + 16, y + 38, F.REGULAR, 12.5f, ca(MUTED2));
         if (m.settings.count() > 0 && e < 0.5f) {
-            Draw.text(g, m.settings.count() + " sozlama", x + 24 + titleW, y + 17, F.REGULAR, 11, c(LABEL, (int) (255 * (1 - e * 2))));
+            Draw.text(g, m.settings.count() + " settings", x + 24 + titleW, y + 17, F.REGULAR, 11, c(LABEL, (int) (255 * (1 - e * 2))));
         }
 
-        hit(tx - 4, y + 16, 48, 32, m::toggle);
+        // row first, toggle last: clicks test the newest region first
         hit(x, y, w, 64, () -> {
             if (!expanded.remove(key)) expanded.add(key);
         });
+        hit(tx - 4, y + 16, 48, 32, m::toggle);
 
         if (e > 0.001f) {
             pushClip(g, x, y + 64, w, sh * e);
@@ -463,9 +509,9 @@ public class ClickGuiScreen extends Screen {
     private float renderModuleKeybind(GuiGraphicsExtractor g, Module m, float x, float y, float w) {
         Draw.rect(g, x, y, w, 1, ca(BORDER));
         float ry = y + 12;
-        Draw.text(g, "Tugma", x, ry + 9, F.REGULAR, 13, ca(TEXT2));
+        Draw.text(g, "Bind", x, ry + 9, F.REGULAR, 13, ca(TEXT2));
         boolean lis = listening == m.keybind;
-        String label = lis ? "Tugmani bosing…" : (m.keybind.isSet() ? m.keybind.toString() : "Yo'q");
+        String label = lis ? "Press a key…" : (m.keybind.isSet() ? m.keybind.toString() : "None");
         float kw = Math.max(64, Draw.width(label, F.SEMIBOLD, 12) + 24);
         float kx = x + 64;
         Draw.roundBorder(g, kx, ry, kw, 30, 8, 1, ca(lis ? accent : TRACK), ca(CHIP));
@@ -495,14 +541,14 @@ public class ClickGuiScreen extends Screen {
     // ------------------------------------------------------------------ news
 
     private static final String[][] NEWS = {
-        {"news_release", "Eniock v0.1 chiqdi", "Yangi menyu, 80 ta modul va konfiglar."},
-        {"news_crystal", "Crystal PvP to'plami", "CrystalAura, AnchorAura, BedAura, Surround."},
-        {"news_configs", "Konfiglar bo'limi", "Sozlamalaringizni saqlang va almashtiring."},
+        {"news_release", "Eniock v0.1 released", "New menu, 80+ modules and configs."},
+        {"news_crystal", "Crystal PvP pack", "CrystalAura, AnchorAura, BedAura, Surround."},
+        {"news_configs", "Configs section", "Save and switch your setups."},
     };
 
     private void renderNews(GuiGraphicsExtractor g) {
         float x = W - PAD - NEWS_W, y = BODY_Y;
-        Draw.text(g, "YANGILIKLAR", x, y - 2, F.SEMIBOLD, 11, ca(accent));
+        Draw.text(g, "NEWS", x, y - 2, F.SEMIBOLD, 11, ca(accent));
         y += 22;
         pushClip(g, x, y, NEWS_W, BODY_B - y);
         float ih = NEWS_W * 9 / 16f;
@@ -518,8 +564,7 @@ public class ClickGuiScreen extends Screen {
     // ------------------------------------------------------------------ settings widgets
 
     private static final Map<String, String> GROUP_NAMES = Map.of(
-        "General", "Asosiy", "Colors", "Ranglar", "Render", "Ko'rinish", "Targeting", "Nishonlar",
-        "Place", "Qo'yish", "Break", "Buzish", "Pause", "Pauza", "Rotation", "Burilish", "Misc", "Boshqa");
+        "__none__", "__none__");
 
     private float renderSettings(GuiGraphicsExtractor g, Settings settings, float x, float y, float w, boolean headers) {
         float start = y;
@@ -645,7 +690,7 @@ public class ClickGuiScreen extends Screen {
         if (s instanceof KeybindSetting ks) {
             Keybind kb = ks.get();
             boolean lis = listening == kb;
-            String lab = lis ? "Tugmani bosing…" : (kb.isSet() ? kb.toString() : "Yo'q");
+            String lab = lis ? "Press a key…" : (kb.isSet() ? kb.toString() : "None");
             float kw = Math.max(64, Draw.width(lab, F.SEMIBOLD, 12) + 24);
             if (visible) {
                 label(g, s, x, y + 8);
@@ -688,7 +733,7 @@ public class ClickGuiScreen extends Screen {
                 yy += 30;
             }
             TextField tf = fields.computeIfAbsent(sls, k -> {
-                TextField t = new TextField("+ qo'shish (Enter)", 256);
+                TextField t = new TextField("+ add (Enter)", 256);
                 t.onEnter = v -> {
                     if (!v.isBlank()) {
                         list.add(v);
@@ -743,7 +788,7 @@ public class ClickGuiScreen extends Screen {
         float bw = 92;
         if (visible) {
             label(g, s, x, y + 8);
-            Draw.textRight(g, count + " ta tanlangan", x + w - bw - 12, y + 9, F.REGULAR, 12, ca(MUTED));
+            Draw.textRight(g, count + " selected", x + w - bw - 12, y + 9, F.REGULAR, 12, ca(MUTED));
             boolean hv = hover(x + w - bw, y + 1, bw, 28);
             Draw.round(g, x + w - bw, y + 1, bw, 28, 8, ca(hv ? 0x24243A : CHIP));
             Draw.textCentered(g, "Tahrirlash", x + w - bw / 2, y + 8, F.SEMIBOLD, 12, ca(TEXT));
@@ -757,7 +802,7 @@ public class ClickGuiScreen extends Screen {
         float bw = 92;
         if (visible) {
             label(g, s, x, y + 8);
-            Draw.textRight(g, sel.size() + " ta tanlangan", x + w - bw - 12, y + 9, F.REGULAR, 12, ca(MUTED));
+            Draw.textRight(g, sel.size() + " selected", x + w - bw - 12, y + 9, F.REGULAR, 12, ca(MUTED));
             boolean hv = hover(x + w - bw, y + 1, bw, 28);
             Draw.round(g, x + w - bw, y + 1, bw, 28, 8, ca(hv ? 0x24243A : CHIP));
             Draw.textCentered(g, "Tahrirlash", x + w - bw / 2, y + 8, F.SEMIBOLD, 12, ca(TEXT));
@@ -822,9 +867,9 @@ public class ClickGuiScreen extends Screen {
             for (Object o : sel) s.get().add((EntityType<?>) o);
             s.onChanged();
         });
-        popover.presets.put("O'yinchilar", work -> work.add(EntityTypes.PLAYER));
+        popover.presets.put("Players", work -> work.add(EntityTypes.PLAYER));
         List<Object> monsters = groups.get(EntityTypeListSetting.Group.MONSTERS.title);
-        if (monsters != null) popover.presets.put("Yirtqichlar", work -> work.addAll(monsters));
+        if (monsters != null) popover.presets.put("Monsters", work -> work.addAll(monsters));
     }
 
     private void renderSwitch(GuiGraphicsExtractor g, Object key, float x, float y, float w, float h, boolean on) {
@@ -905,7 +950,7 @@ public class ClickGuiScreen extends Screen {
 
     private void renderConfigsPage(GuiGraphicsExtractor g) {
         List<String> list = ConfigManager.list();
-        renderHeader(g, "Konfiglar", "Faol: " + ConfigManager.active() + " · " + list.size() + " ta konfig", false);
+        renderHeader(g, "Configs", "Active: " + ConfigManager.active() + " · " + list.size() + " configs", false);
         float x = LIST_X, w = W - PAD - LIST_X;
         float y = BODY_Y;
 
@@ -917,7 +962,7 @@ public class ClickGuiScreen extends Screen {
         hit(x, y, fw, 40, () -> focus(newConfig));
         newConfig.onEnter = v -> createConfig();
         button(g, "Yaratish", x + fw + 10, y, bw, 40, true, this::createConfig);
-        button(g, "Papkani ochish", x + fw + 20 + bw, y, bw, 40, false, () -> com.mojang.blaze3d.Blaze3D.openPath(ConfigManager.folder()));
+        button(g, "Open folder", x + fw + 20 + bw, y, bw, 40, false, () -> com.mojang.blaze3d.Blaze3D.openPath(ConfigManager.folder()));
         y += 56;
 
         float vy = y, vh = BODY_B - y;
@@ -939,7 +984,7 @@ public class ClickGuiScreen extends Screen {
                 Draw.textCentered(g, "Faol", x + 81 + nw, yy + 19, F.SEMIBOLD, 11, ca(GREEN));
             }
             long lm = ConfigManager.lastModified(name);
-            Draw.text(g, lm > 0 ? "Oxirgi o'zgarish: " + fmt.format(new Date(lm)) : "Hali saqlanmagan", x + 48, yy + 40, F.REGULAR, 12, ca(MUTED2));
+            Draw.text(g, lm > 0 ? "Last change: " + fmt.format(new Date(lm)) : "Not saved yet", x + 48, yy + 40, F.REGULAR, 12, ca(MUTED2));
 
             float bx = x + w - 16;
             boolean confirm = name.equals(confirmDelete);
@@ -952,19 +997,19 @@ public class ClickGuiScreen extends Screen {
             else Draw.icon(g, "trash", fbx + 12, yy + 26, 16, ca(dh ? RED : MUTED));
             hit(fbx, yy + 16, dw, 36, () -> {
                 if (name.equals(confirmDelete)) {
-                    if (ConfigManager.delete(name)) showToast("\"" + name + "\" o'chirildi");
+                    if (ConfigManager.delete(name)) showToast("\"" + name + "\" deleted");
                     confirmDelete = null;
                 } else confirmDelete = name;
             });
             bx -= 98;
-            button(g, "Saqlash", bx, yy + 16, 90, 36, false, () -> {
+            button(g, "Save", bx, yy + 16, 90, 36, false, () -> {
                 ConfigManager.save(name);
-                showToast("\"" + name + "\" saqlandi");
+                showToast("\"" + name + "\" saved");
             });
             if (!active) {
                 bx -= 98;
-                button(g, "Yuklash", bx, yy + 16, 90, 36, true, () -> {
-                    if (ConfigManager.load(name)) showToast("\"" + name + "\" yuklandi");
+                button(g, "Load", bx, yy + 16, 90, 36, true, () -> {
+                    if (ConfigManager.load(name)) showToast("\"" + name + "\" loaded");
                 });
             }
             yy += 78;
@@ -976,7 +1021,7 @@ public class ClickGuiScreen extends Screen {
     private void createConfig() {
         String n = ConfigManager.sanitize(newConfig.text());
         if (n.isEmpty()) {
-            showToast("Konfig nomini yozing");
+            showToast("Enter a config name");
             return;
         }
         if (ConfigManager.exists(n)) {
@@ -1000,7 +1045,7 @@ public class ClickGuiScreen extends Screen {
     // ------------------------------------------------------------------ settings page
 
     private void renderSettingsPage(GuiGraphicsExtractor g) {
-        renderHeader(g, "Sozlamalar", "Menyu, HUD va klient sozlamalari", false);
+        renderHeader(g, "Settings", "Menu, HUD and client options", false);
         float x = LIST_X, w = W - PAD - LIST_X;
         float vy = BODY_Y, vh = BODY_B - vy;
         float y = vy - scroll.update(dt, 16);
@@ -1015,8 +1060,14 @@ public class ClickGuiScreen extends Screen {
         float used = renderSettings(g, ClientSettings.get().settings, x + 20, ly + 12, colW - 40, true) + 24;
         expandHeight.put("settings:client", used);
 
-        // right column: friends + about
+        // right column: HUD elements, HUD editor button, friends + about
         float rx = x + colW + 16, ry = y;
+        float hh = expandHeight.getOrDefault("settings:hud", 260f);
+        Draw.roundBorder(g, rx, ry, colW, hh, 14, 1, ca(BORDER), ca(CARD));
+        expandHeight.put("settings:hud", renderHudElements(g, rx + 20, ry + 20, colW - 40) + 36);
+        ry += hh + 16;
+        button(g, "Open HUD Editor", rx, ry, colW, 40, true, dev.eniock.gui.hud.Hud::openEditor);
+        ry += 52;
         float fh = expandHeight.getOrDefault("settings:friends", 160f);
         Draw.roundBorder(g, rx, ry, colW, fh, 14, 1, ca(BORDER), ca(CARD));
         expandHeight.put("settings:friends", renderFriends(g, rx + 20, ry + 20, colW - 40) + 36);
@@ -1032,10 +1083,10 @@ public class ClickGuiScreen extends Screen {
 
     private float renderFriends(GuiGraphicsExtractor g, float x, float y, float w) {
         float start = y;
-        Draw.text(g, "DO'STLAR", x, y, F.SEMIBOLD, 11, ca(accent));
-        Draw.textRight(g, Friends.get().all().size() + " ta", x + w, y, F.REGULAR, 11, ca(MUTED));
+        Draw.text(g, "FRIENDS", x, y, F.SEMIBOLD, 11, ca(accent));
+        Draw.textRight(g, Friends.get().all().size() + " total", x + w, y, F.REGULAR, 11, ca(MUTED));
         y += 22;
-        Draw.text(g, "Do'stlarga hujum qilinmaydi. O'rta tugma bilan ham qo'shish mumkin.", x, y, F.REGULAR, 12, ca(MUTED2));
+        Draw.text(g, "Friends are never attacked. You can also add with middle-click.", x, y, F.REGULAR, 12, ca(MUTED2));
         y += 24;
         for (String f : Friends.get().all()) {
             Draw.round(g, x, y, w, 28, 7, ca(SEG_BG));
@@ -1061,20 +1112,45 @@ public class ClickGuiScreen extends Screen {
 
     private float renderAbout(GuiGraphicsExtractor g, float x, float y, float w) {
         float start = y;
-        Draw.text(g, "HAQIDA", x, y, F.SEMIBOLD, 11, ca(accent));
+        Draw.text(g, "ABOUT", x, y, F.SEMIBOLD, 11, ca(accent));
         y += 22;
         Draw.round(g, x, y, 40, 40, 11, ca(accent));
         Draw.icon(g, "logo", x + 9, y + 9, 22, ca(BG));
         Draw.text(g, "Eniock " + Eniock.VERSION, x + 52, y + 4, F.BOLD, 16, ca(TEXT));
-        Draw.text(g, "Ochiq kodli, GPL-3.0 litsenziyasi ostida.", x + 52, y + 25, F.REGULAR, 12, ca(MUTED2));
+        Draw.text(g, "Open source, licensed under GPL-3.0.", x + 52, y + 25, F.REGULAR, 12, ca(MUTED2));
         y += 56;
-        Draw.text(g, "Ushbu loyiha quyidagi ochiq kodli klientlar asosida yaratilgan:", x, y, F.REGULAR, 12, ca(TEXT2));
+        Draw.text(g, "This project is based on these open-source clients:", x, y, F.REGULAR, 12, ca(TEXT2));
         y += 24;
         y = credit(g, "credit_meteor", "Meteor Client", "MeteorDevelopment · GPL-3.0", x, y, w);
         y = credit(g, "credit_liquidbounce", "LiquidBounce", "CCBlueX · GPL-3.0", x, y, w);
         y += 4;
-        Draw.text(g, "Logotiplar ularning egalariga tegishli.", x, y, F.REGULAR, 11, ca(DIM));
+        Draw.text(g, "Logos belong to their respective owners.", x, y, F.REGULAR, 11, ca(DIM));
         y += 16;
+        return y - start;
+    }
+
+    private float renderHudElements(GuiGraphicsExtractor g, float x, float y, float w) {
+        float start = y;
+        java.util.List<dev.eniock.gui.hud.HudElement> els = dev.eniock.gui.hud.Hud.elements();
+        int on = 0;
+        for (dev.eniock.gui.hud.HudElement el : els) if (el.enabled) on++;
+        Draw.text(g, "HUD ELEMENTS", x, y, F.SEMIBOLD, 11, ca(accent));
+        Draw.textRight(g, on + " / " + els.size() + " on", x + w, y, F.REGULAR, 11, ca(MUTED));
+        y += 22;
+        Draw.text(g, "What shows on your screen. Open the editor to move them.", x, y, F.REGULAR, 12, ca(MUTED2));
+        y += 24;
+        for (dev.eniock.gui.hud.HudElement el : els) {
+            boolean hov = hover(x, y, w, 26);
+            Draw.round(g, x, y, w, 26, 7, ca(hov ? CARD_SEL : SEG_BG));
+            Draw.text(g, el.name, x + 12, y + 8, F.REGULAR, 12, ca(el.enabled ? TEXT2 : DIM));
+            float swW = 34, swH = 18;
+            renderSwitch(g, el, x + w - swW - 10, y + (26 - swH) / 2, swW, swH, el.enabled);
+            hit(x, y, w, 26, () -> {
+                el.enabled = !el.enabled;
+                dev.eniock.gui.hud.Hud.save();
+            });
+            y += 30;
+        }
         return y - start;
     }
 
@@ -1232,20 +1308,21 @@ public class ClickGuiScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (dev.eniock.Eniock.TRACE) dev.eniock.Eniock.LOG.info("TRACE gui.mouseClicked {} {} btn={} hits={}", event.x(), event.y(), event.button(), hits.size());
         if (closing) return true;
         float x = (float) ((event.x() - ox) / S), y = (float) ((event.y() - oy) / S);
         if (listening != null) {
-            if (event.button() >= 2) {
+            if (event.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT && event.button() != GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
                 listening.set(false, event.button());
                 finishListening();
                 return true;
             }
-            if (event.button() == 1) {
+            if (event.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
                 listening = null;
                 return true;
             }
         }
-        if (event.button() != 0) return true;
+        if (event.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT) return true;
         boolean wasListening = listening != null;
         TextField before = focused;
         for (int i = hits.size() - 1; i >= 0; i--) {
@@ -1305,6 +1382,7 @@ public class ClickGuiScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
+        if (dev.eniock.Eniock.TRACE) dev.eniock.Eniock.LOG.info("TRACE gui.keyPressed {}", event.key());
         int key = event.key();
         if (closing) return true;
         if (listening != null) {
@@ -1344,6 +1422,7 @@ public class ClickGuiScreen extends Screen {
 
     @Override
     public boolean charTyped(CharacterEvent event) {
+        if (dev.eniock.Eniock.TRACE) dev.eniock.Eniock.LOG.info("TRACE gui.charTyped cp={} allowed={} focused={}", event.codepoint(), event.isAllowedChatCharacter(), focused != null);
         if (focused != null && event.isAllowedChatCharacter()) {
             focused.type(event.codepointAsString());
             return true;
@@ -1447,7 +1526,7 @@ public class ClickGuiScreen extends Screen {
         final Consumer<Set<Object>> commit;
         final Map<String, Consumer<Set<Object>>> presets = new LinkedHashMap<>();
         final Set<String> openGroups = new HashSet<>();
-        final TextField filter = new TextField("Qidirish…", 32);
+        final TextField filter = new TextField("Search…", 32);
         final Anim appear = new Anim(0);
         final Anim scrollA = new Anim(0);
         float scrollTarget;
@@ -1488,7 +1567,7 @@ public class ClickGuiScreen extends Screen {
             });
 
             Draw.text(g, title, px + 24, py + 22, F.BOLD, 20, ca(TEXT));
-            Draw.textRight(g, work.size() + " ta tanlangan", px + pw - 24, py + 28, F.REGULAR, 12, ca(MUTED));
+            Draw.textRight(g, work.size() + " selected", px + pw - 24, py + 28, F.REGULAR, 12, ca(MUTED));
 
             // search
             float sy = py + 62;
@@ -1567,7 +1646,7 @@ public class ClickGuiScreen extends Screen {
             // footer
             float fy = py + ph - 56;
             Draw.rect(g, px + 1, fy - 8, pw - 2, 1, ca(BORDER));
-            button(g, "Saqlash", px + pw - 24 - 120, fy, 120, 38, true, () -> {
+            button(g, "Save", px + pw - 24 - 120, fy, 120, 38, true, () -> {
                 commit.accept(work);
                 popover = null;
             });

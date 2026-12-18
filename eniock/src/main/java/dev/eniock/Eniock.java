@@ -26,6 +26,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class Eniock implements ClientModInitializer {
+    /** True only in the CI self test; turns on input trace logging. */
+    public static final boolean TRACE = System.getProperty("eniock.selftest") != null;
+
     public static final String MOD_ID = "eniock";
     public static final Logger LOG = LoggerFactory.getLogger("Eniock");
     public static final EventBus EVENT_BUS = new EventBus();

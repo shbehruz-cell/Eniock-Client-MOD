@@ -27,6 +27,9 @@ jobs:
           CP=$(grep MCJAR= jars.txt | cut -d= -f2 | paste -sd:)
           for j in $(grep MCJAR= jars.txt | cut -d= -f2); do unzip -Z1 "$j" | grep -E '^(net/minecraft|com/mojang/blaze3d)/.*\.class$' ; done | sed 's/\.class$//; s#/#.#g' | sort -u > classes.txt
           wc -l classes.txt
+          echo "===== BEGIN BYTECODE"
+          javap -c -p -cp "$CP" net.minecraft.client.KeyboardHandler net.minecraft.client.MouseHandler net.minecraft.client.gui.Gui || true
+          echo "===== END BYTECODE"
           xargs -a classes.txt -n 500 javap -p -cp "$CP" > mcapi.txt 2>&1 || true
           gzip -9 mcapi.txt && ls -la mcapi.txt.gz
           echo "===== BEGIN MCAPI"

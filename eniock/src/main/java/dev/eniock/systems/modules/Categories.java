@@ -13,9 +13,10 @@ public final class Categories {
     public static final Category Render = new Category("Render", "render");
     public static final Category Player = new Category("Player", "player");
     public static final Category World = new Category("World", "world");
+    public static final Category DonutPlus = new Category("Donut+", "donutplus");
     public static final Category Misc = new Category("Misc", "misc");
 
-    public static final List<Category> ALL = List.of(Combat, Movement, Render, Player, World, Misc);
+    public static final List<Category> ALL = List.of(Combat, Movement, Render, Player, World, DonutPlus, Misc);
 
     private Categories() {
     }
