@@ -1061,8 +1061,10 @@ public class ClickGuiScreen extends Screen {
         float used = renderSettings(g, ClientSettings.get().settings, x + 20, ly + 12, colW - 40, true) + 24;
         expandHeight.put("settings:client", used);
 
-        // right column: friends + about
+        // right column: HUD editor button, friends + about
         float rx = x + colW + 16, ry = y;
+        button(g, "HUD Editorni ochish", rx, ry, colW, 40, true, dev.eniock.gui.hud.Hud::openEditor);
+        ry += 52;
         float fh = expandHeight.getOrDefault("settings:friends", 160f);
         Draw.roundBorder(g, rx, ry, colW, fh, 14, 1, ca(BORDER), ca(CARD));
         expandHeight.put("settings:friends", renderFriends(g, rx + 20, ry + 20, colW - 40) + 36);

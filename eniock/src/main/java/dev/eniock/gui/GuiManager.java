@@ -26,8 +26,15 @@ public final class GuiManager {
         if (action != InputConstants.PRESS) return false;
         if (Eniock.mc.gui.screen() != null) return false;
         ClientSettings cs = ClientSettings.get();
-        if (cs == null || !cs.guiKey.get().matches(true, key)) return false;
-        open();
-        return true;
+        if (cs == null) return false;
+        if (cs.guiKey.get().matches(true, key)) {
+            open();
+            return true;
+        }
+        if (cs.hudKey.get().matches(true, key)) {
+            dev.eniock.gui.hud.Hud.openEditor();
+            return true;
+        }
+        return false;
     }
 }

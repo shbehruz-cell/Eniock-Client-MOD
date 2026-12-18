@@ -67,7 +67,7 @@ public final class Lang {
             {"budding-amethyst", "Budding ametist"}, {"clusters", "Clusterlar"}, {"amethyst-block", "Ametist blok"},
             {"max-count", "Maks soni"}, {"chests", "Sandiqlar"}, {"shulkers", "Shulkerlar"},
             {"ender-chests", "Ender sandiqlar"}, {"other", "Boshqalar"}, {"save-to-file", "Faylga saqlash"},
-            {"try-seed-command", "/seed buyrug'ini sinash"}
+            {"try-seed-command", "/seed buyrug'ini sinash"}, {"hud-key", "HUD editor tugmasi"}
         };
         for (String[] e : s) SETTINGS.put(e[0], e[1]);
     }

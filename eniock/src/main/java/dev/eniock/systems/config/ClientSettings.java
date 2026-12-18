@@ -96,17 +96,10 @@ public class ClientSettings {
         .build()
     );
 
-    public final Setting<Boolean> moduleList = sgHud.add(new BoolSetting.Builder()
-        .name("module-list")
-        .description("Yoqilgan modullar ro'yxatini ekranda ko'rsatadi.")
-        .defaultValue(true)
-        .build()
-    );
-
-    public final Setting<Boolean> watermark = sgHud.add(new BoolSetting.Builder()
-        .name("watermark")
-        .description("Chap yuqorida Eniock yozuvi.")
-        .defaultValue(true)
+    public final Setting<Keybind> hudKey = sgHud.add(new KeybindSetting.Builder()
+        .name("hud-key")
+        .description("HUD editorni ochish tugmasi. Elementlarni surib joylashtirasiz.")
+        .defaultValue(Keybind.none())
         .build()
     );
 

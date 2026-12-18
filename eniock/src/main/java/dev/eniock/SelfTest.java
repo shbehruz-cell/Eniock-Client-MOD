@@ -293,10 +293,34 @@ final class SelfTest {
         Thread.sleep(1000);
 
         configTest(m);
+        hudTest(m);
 
         sweepAllModules(m);
 
         Eniock.EVENT_BUS.unsubscribe(counter);
+    }
+
+    /** Opens the HUD editor, confirms it renders elements, moves one, and saves. */
+    private static void hudTest(Minecraft m) throws Exception {
+        dev.eniock.gui.hud.Hud.openEditor();
+        Thread.sleep(600);
+        boolean open = onMain(m, () -> m.gui.screen() instanceof dev.eniock.gui.hud.HudEditorScreen);
+        check("HUD editor opens", open);
+        check("HUD has elements", !dev.eniock.gui.hud.Hud.elements().isEmpty());
+        Thread.sleep(400);
+        shot(m, "w5-hud-editor");
+        // move one element and confirm it persists through a save/close
+        dev.eniock.gui.hud.HudElement el = dev.eniock.gui.hud.Hud.elements().getFirst();
+        m.submit(() -> { el.x = 120; el.y = 90; dev.eniock.gui.hud.Hud.save(); return null; }).get();
+        m.submit(() -> { if (m.gui.screen() != null) m.gui.setScreen(null); return null; }).get();
+        Thread.sleep(300);
+        // scramble in memory, then load from disk and confirm the saved 120/90 comes back
+        el.x = 999;
+        el.y = 999;
+        dev.eniock.gui.hud.Hud.load();
+        check("HUD element position persists", el.x == 120 && el.y == 90);
+        // put it back so the HUD screenshots look normal
+        m.submit(() -> { el.x = 4; el.y = 4; dev.eniock.gui.hud.Hud.save(); return null; }).get();
     }
 
     /** Saves a module's state, changes it, loads the config back, and confirms it was restored. */
