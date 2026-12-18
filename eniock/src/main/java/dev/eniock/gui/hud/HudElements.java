@@ -91,7 +91,7 @@ public final class HudElements {
             if (mc.player == null || mc.level == null) {
                 return editor ? List.of("XYZ: 0 64 0", "overworld") : List.of();
             }
-            String dim = mc.level.dimension().location().getPath();
+            String dim = mc.level.dimension().identifier().getPath();
             return List.of(
                 String.format("XYZ: %.0f %.0f %.0f", mc.player.getX(), mc.player.getY(), mc.player.getZ()),
                 dim
